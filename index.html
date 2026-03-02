@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ILYAS — Streaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050709;
+  --bg2: #080b12;
+  --card: #0c1120;
+  --card2: #111827;
+  --card3: #161e2e;
+  --ac: #e63946;
+  --ac2: #ff6b7a;
+  --ac-glow: rgba(230,57,70,.35);
+  --blue: #4361ee;
+  --blue2: #738aff;
+  --gold: #ffd60a;
+  --green: #06d6a0;
+  --purple: #9b5de5;
+  --tx: #f0f4ff;
+  --tx2: #8899bb;
+  --br: #1e2a45;
+  --br2: #242f48;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--ac), var(--purple)); border-radius: 2px; }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: .4;
+}
+.topbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 900;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  gap: 1.5rem;
+  background: rgba(5,7,9,.88);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+}
+.logo {
+  font-family: 'Bebas Neue';
+  font-size: 2rem;
+  letter-spacing: 8px;
+  flex-shrink: 0;
+  cursor: pointer;
+  position: relative;
+  background: linear-gradient(135deg, #fff 0%, var(--ac2) 50%, var(--purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: opacity .2s;
+  user-select: none;
+}
+.logo:hover { opacity: .85; }
+.tabs { display: flex; gap: 0; }
+.tab {
+  padding: 0 1.1rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-family: 'JetBrains Mono';
+  font-size: .6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tx2);
+  cursor: pointer;
+  position: relative;
+  transition: color .2s;
+  white-space: nowrap;
+  border: none;
+  background: none;
+}
+.tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ac), var(--purple));
+  border-radius: 1px 1px 0 0;
+  transition: width .3s cubic-bezier(.4,0,.2,1);
+}
+.tab:hover { color: var(--tx); }
+.tab.on { color: var(--tx); }
+.tab.on::after { width: 60%; }
+.tab .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .6; }
+.tab.on .dot { background: var(--ac); opacity: 1; animation: dotpulse 2s infinite; }
+@keyframes dotpulse { 0%,100% { box-shadow: 0 0 0 0 var(--ac-glow); } 50% { box-shadow: 0 0 0 5px transparent; } }
+.search-wrap {
+  margin-left: auto;
+  position: relative;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tx2);
+  pointer-events: none;
+  transition: color .2s;
+}
+.search-wrap input {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.07);
+  color: var(--tx);
+  padding: 7px 12px 7px 33px;
+  border-radius: 8px;
+  font-size: .82rem;
+  outline: none;
+  width: 190px;
+  transition: all .3s;
+  font-family: 'Outfit';
+  letter-spacing: .3px;
+}
+.search-wrap input::placeholder { color: var(--tx2); }
+.search-wrap input:focus {
+  border-color: rgba(230,57,70,.5);
+  background: rgba(255,255,255,.07);
+  width: 240px;
+  box-shadow: 0 0 0 3px rgba(230,57,70,.1);
+}
+.search-wrap:focus-within svg { color: var(--ac2); }
+.hero {
+  position: relative;
+  height: 92vh;
+  min-height: 520px;
+  margin-top: 60px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.hero-bg { position: absolute; inset: 0; background: var(--bg); }
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: saturate(1.15);
+  transition: opacity 1.8s, transform 8s ease-out;
+  transform: scale(1.04);
+}
+.hero-img.vis { opacity: .42; transform: scale(1); }
+.hero-fade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--bg) 0%, rgba(5,7,9,.82) 25%, rgba(5,7,9,.3) 55%, transparent 100%),
+    linear-gradient(to right, var(--bg) 0%, rgba(5,7,9,.7) 35%, rgba(5,7,9,.1) 70%, transparent 100%),
+    linear-gradient(to bottom, rgba(5,7,9,.6) 0%, transparent 20%);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px);
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 3rem 3.5rem 5rem;
+  max-width: 600px;
+  animation: heroIn .8s ease both;
+}
+@keyframes heroIn { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono';
+  font-size: .6rem;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--ac2);
+  margin-bottom: 1rem;
+  padding: 5px 14px;
+  background: rgba(230,57,70,.1);
+  border: 1px solid rgba(230,57,70,.25);
+  border-radius: 30px;
+}
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ac);
+  box-shadow: 0 0 8px var(--ac);
+  animation: livepulse 2s infinite;
+}
+@keyframes livepulse { 0%,100%{opacity:1;box-shadow:0 0 8px var(--ac)} 50%{opacity:.3;box-shadow:0 0 2px var(--ac)} }
+.hero-title {
+  font-family: 'Bebas Neue';
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  line-height: .9;
+  letter-spacing: 3px;
+  margin-bottom: .8rem;
+  text-shadow: 0 4px 40px rgba(0,0,0,.5);
+}
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: 1rem;
+}
+.hero-tag {
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  letter-spacing: 1px;
+  color: var(--tx2);
+  padding: 4px 11px;
+  border: 1px solid var(--br);
+  border-radius: 30px;
+  background: rgba(255,255,255,.03);
+}
+.hero-tag.gold { color: var(--gold); border-color: rgba(255,214,10,.3); background: rgba(255,214,10,.07); }
+.hero-tag.vf { color: var(--green); border-color: rgba(6,214,160,.35); background: rgba(6,214,160,.07); }
+.hero-desc {
+  font-size: .88rem;
+  color: rgba(240,244,255,.5);
+  line-height: 1.85;
+  margin-bottom: 2rem;
+  max-width: 460px;
+  font-weight: 300;
+}
+.btns { display: flex; gap: .7rem; flex-wrap: wrap; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  font-family: 'Outfit';
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .5px;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  transition: all .22s cubic-bezier(.4,0,.2,1);
+  position: relative;
+  overflow: hidden;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.btn:hover::before { opacity: .06; }
+.btn-red {
+  background: linear-gradient(135deg, var(--ac) 0%, #c1121f 100%);
+  color: #fff;
+  box-shadow: 0 4px 25px rgba(230,57,70,.4), 0 1px 0 rgba(255,255,255,.15) inset;
+}
+.btn-red:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 35px rgba(230,57,70,.55), 0 1px 0 rgba(255,255,255,.15) inset;
+}
+.btn-ghost {
+  background: rgba(255,255,255,.06);
+  color: var(--tx);
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(10px);
+}
+.btn-ghost:hover {
+  transform: translateY(-2px);
+  background: rgba(255,255,255,.1);
+  border-color: rgba(255,255,255,.2);
+}
+.hero-dots {
+  position: absolute;
+  right: 2.5rem;
+  bottom: 3.5rem;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+.hdot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  cursor: pointer;
+  transition: all .35s cubic-bezier(.4,0,.2,1);
+}
+.hdot:hover { background: rgba(255,255,255,.5); }
+.hdot.on {
+  width: 22px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ac), var(--purple));
+}
+.page { display: none; }
+.page.on { display: block; animation: fadeUp .4s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+section { padding: 2.5rem 2.5rem; }
+.sh {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+  flex-wrap: wrap;
+}
+.sh h2 {
+  font-family: 'Bebas Neue';
+  font-size: 1.8rem;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--tx) 0%, var(--tx2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sh-sub {
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  color: var(--tx2);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  background: var(--card2);
+  border: 1px solid var(--br);
+  border-radius: 20px;
+}
+.sh-line { flex:1; height: 1px; background: linear-gradient(to right, var(--br2), transparent); }
+.filters {
+  display: flex;
+  gap: .4rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.fb {
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--br);
+  color: var(--tx2);
+  padding: 6px 14px;
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all .2s;
+  font-weight: 500;
+}
+.fb:hover { border-color: rgba(255,255,255,.2); color: var(--tx); background: rgba(255,255,255,.06); }
+.fb.on {
+  border-color: var(--ac);
+  color: #fff;
+  background: rgba(230,57,70,.15);
+  box-shadow: 0 0 12px rgba(230,57,70,.15);
+}
+.fb.vf-on { border-color: rgba(67,97,238,.4); color: var(--blue2); background: rgba(67,97,238,.08); }
+.fb.vf-on:hover, .fb.vf-on.on { border-color: var(--blue); background: rgba(67,97,238,.18); color: #fff; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 1.1rem;
+}
+.grid.wide { grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); }
+.card {
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s;
+}
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+  z-index: 2;
+}
+.card-img-wrap {
+  width: 100%;
+  aspect-ratio: 2/3;
+  position: relative;
+  background: var(--card2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-img-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grad, linear-gradient(135deg, #1a0a2e, #16213e));
+  z-index: 0;
+}
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  position: relative;
+  z-index: 1;
+  transition: transform .5s cubic-bezier(.4,0,.2,1), opacity .3s;
+}
+.card:hover .card-img { transform: scale(1.08); }
+.card-img.error { opacity: 0; }
+.card-initials {
+  position: absolute;
+  z-index: 2;
+  font-family: 'Bebas Neue';
+  font-size: 3.2rem;
+  color: rgba(255,255,255,.15);
+  letter-spacing: 4px;
+  display: none;
+  pointer-events: none;
+}
+.card-img-wrap.img-failed .card-initials { display: block; }
+.card-img-wrap.img-failed .card-img { opacity: 0; }
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+    rgba(5,7,9,.98) 0%,
+    rgba(5,7,9,.7) 40%,
+    rgba(5,7,9,.1) 65%,
+    transparent 100%);
+  opacity: 0;
+  transition: opacity .3s;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: .85rem;
+  z-index: 3;
+}
+.card:hover .card-overlay { opacity: 1; }
+.play-btn {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--ac), #c1121f);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto .6rem;
+  transform: scale(.7);
+  transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s;
+  box-shadow: 0 0 0 0 var(--ac-glow);
+}
+.card:hover .play-btn {
+  transform: scale(1);
+  box-shadow: 0 0 25px var(--ac-glow);
+}
+.card-name {
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 3px;
+  letter-spacing: .2px;
+}
+.card-info {
+  font-family: 'JetBrains Mono';
+  font-size: .54rem;
+  color: var(--tx2);
+  letter-spacing: .5px;
+}
+.card-score {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(5,7,9,.9);
+  border: 1px solid rgba(255,214,10,.35);
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono';
+  font-size: .56rem;
+  color: var(--gold);
+  z-index: 4;
+  backdrop-filter: blur(8px);
+}
+.card-badges {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 4;
+}
+.cbadge {
+  padding: 2px 7px;
+  font-family: 'JetBrains Mono';
+  font-size: .46rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.badge-new { background: linear-gradient(135deg, var(--ac), #c1121f); color: #fff; }
+.badge-vf { background: linear-gradient(135deg, var(--blue), #2848d4); color: #fff; }
+.badge-vostfr { background: linear-gradient(135deg, var(--purple), #7928ca); color: #fff; }
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 3rem;
+  gap: 7px;
+  grid-column: 1/-1;
+}
+.loading span {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--ac);
+  animation: bounce 1s ease infinite;
+}
+.loading span:nth-child(2) { animation-delay: .15s; }
+.loading span:nth-child(3) { animation-delay: .3s; }
+@keyframes bounce { 0%,100%{transform:translateY(0);opacity:1} 50%{transform:translateY(-14px);opacity:.2} }
+.no-results {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 3rem;
+  color: var(--tx2);
+  font-size: .88rem;
+}
+#watchPage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  background: var(--bg);
+  overflow-y: auto;
+}
+#watchPage.open {
+  display: block;
+  animation: watchIn .35s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes watchIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.watch-topbar {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  gap: 1rem;
+  background: rgba(5,7,9,.95);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(20px);
+}
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  cursor: pointer;
+  color: var(--tx2);
+  font-family: 'JetBrains Mono';
+  font-size: .6rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: all .2s;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--br);
+  background: rgba(255,255,255,.03);
+}
+.back-btn:hover {
+  color: var(--tx);
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.07);
+}
+.watch-title-bar {
+  font-family: 'Bebas Neue';
+  font-size: 1.5rem;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--tx), var(--tx2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* Movix badge dans topbar */
+.movix-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: rgba(230,57,70,.12);
+  border: 1px solid rgba(230,57,70,.3);
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  letter-spacing: 1.5px;
+  color: var(--ac2);
+  text-transform: uppercase;
+}
+.movix-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ac);
+  box-shadow: 0 0 6px var(--ac);
+  animation: livepulse 2s infinite;
+}
+.watch-ctrl {
+  background: linear-gradient(180deg, rgba(8,11,18,.98) 0%, rgba(5,7,9,.98) 100%);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.ctrl-badge-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 1.4rem .4rem;
+  flex-wrap: wrap;
+}
+.lang-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono';
+  font-size: .62rem;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+  transition: all .22s;
+  user-select: none;
+  text-transform: uppercase;
+}
+.lang-badge.badge-vf { background: rgba(67,97,238,.1); border-color: rgba(67,97,238,.35); color: var(--blue2); }
+.lang-badge.badge-vf.on { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 0 18px rgba(67,97,238,.4); }
+.lang-badge.badge-vo { background: rgba(6,214,160,.08); border-color: rgba(6,214,160,.3); color: var(--green); }
+.lang-badge.badge-vo.on { background: var(--green); border-color: var(--green); color: #000; box-shadow: 0 0 18px rgba(6,214,160,.4); }
+.lang-badge img { width: 18px; height: 12px; border-radius: 2px; object-fit: cover; }
+.ctrl-season-title {
+  font-family: 'Bebas Neue';
+  font-size: 1.2rem;
+  letter-spacing: 5px;
+  color: var(--tx);
+  padding: .2rem 1.4rem .3rem;
+}
+.ctrl-dropdowns {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .2rem 1.4rem .5rem;
+  flex-wrap: wrap;
+}
+.ctrl-select {
+  background: var(--card2);
+  border: 1px solid var(--br2);
+  color: var(--tx);
+  padding: 8px 32px 8px 14px;
+  border-radius: 7px;
+  font-family: 'Outfit';
+  font-size: .82rem;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='%234a5580' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  min-width: 200px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.ctrl-select:focus, .ctrl-select:hover {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px rgba(230,57,70,.1);
+}
+.ctrl-nav {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem 1.4rem .6rem;
+  flex-wrap: wrap;
+}
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  border: none;
+  font-family: 'JetBrains Mono';
+  font-size: .64rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: all .2s;
+  font-weight: 600;
+}
+.nav-btn.prev, .nav-btn.next {
+  background: rgba(255,255,255,.04);
+  color: var(--tx2);
+  border: 1px solid var(--br);
+}
+.nav-btn.prev:hover, .nav-btn.next:hover {
+  color: var(--tx);
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.08);
+}
+.nav-btn.last {
+  background: linear-gradient(135deg, var(--ac), #c1121f);
+  color: #fff;
+  box-shadow: 0 3px 18px rgba(230,57,70,.35);
+}
+.nav-btn.last:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 25px rgba(230,57,70,.5);
+}
+/* Panneau lecteurs de secours — compact, discret */
+.srv-panel {
+  padding: .7rem 1.4rem;
+  border-top: 1px solid rgba(255,255,255,.04);
+  background: rgba(0,0,0,.2);
+}
+.srv-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: .6rem;
+  flex-wrap: wrap;
+}
+.srv-panel-title span:first-child {
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--tx2);
+}
+.srv-hint {
+  font-size: .7rem !important;
+  color: rgba(240,244,255,.25) !important;
+  font-family: 'Outfit' !important;
+  font-style: italic;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.srv-flat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: center;
+}
+.srv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  letter-spacing: .5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .18s cubic-bezier(.4,0,.2,1);
+  white-space: nowrap;
+  border: 1.5px solid var(--br);
+  background: rgba(255,255,255,.03);
+  color: var(--tx2);
+  text-transform: uppercase;
+}
+.srv-btn:hover {
+  border-color: rgba(255,255,255,.2);
+  color: var(--tx);
+  background: rgba(255,255,255,.08);
+  transform: translateY(-1px);
+}
+.srv-btn.on {
+  border-color: var(--ac) !important;
+  color: #fff !important;
+  background: rgba(230,57,70,.18) !important;
+  box-shadow: 0 0 14px rgba(230,57,70,.25) !important;
+  transform: translateY(-1px);
+}
+/* Movix premier bouton stylisé */
+.srv-btn.movix-first {
+  border-color: rgba(230,57,70,.5);
+  color: var(--ac2);
+  background: rgba(230,57,70,.08);
+}
+.srv-btn.movix-first.on {
+  border-color: var(--ac) !important;
+  color: #fff !important;
+  background: rgba(230,57,70,.22) !important;
+}
+.srv-btn .srv-num {
+  width: 16px; height: 16px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .5rem;
+  flex-shrink: 0;
+}
+.srv-btn.on .srv-num { background: rgba(230,57,70,.3); }
+.srv-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--br);
+  margin: 0 .2rem;
+  flex-shrink: 0;
+}
+.ctrl-pub-msg {
+  padding: .3rem 1.4rem .6rem;
+  font-size: .74rem;
+  color: rgba(240,244,255,.3);
+  font-style: italic;
+}
+.ctrl-pub-msg b {
+  color: var(--tx2);
+  font-style: normal;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(255,255,255,.2);
+}
+.ctrl-pub-msg b:hover { color: var(--ac2); }
+.ctrl-last-sel {
+  padding: .1rem 1.4rem .5rem;
+  font-family: 'JetBrains Mono';
+  font-size: .6rem;
+  letter-spacing: 1.5px;
+  color: var(--tx2);
+  text-transform: uppercase;
+}
+.ctrl-last-sel em { color: var(--tx); font-style: normal; }
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .6rem 1.4rem;
+  border-top: 1px solid rgba(255,255,255,.04);
+}
+.ctrl-label {
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  color: var(--tx2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  min-width: 90px;
+  flex-shrink: 0;
+}
+.ctrl-btns { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.cbtn {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono';
+  font-size: .61rem;
+  letter-spacing: .8px;
+  cursor: pointer;
+  transition: all .18s;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--br);
+  background: rgba(255,255,255,.04);
+  color: var(--tx2);
+  font-weight: 500;
+}
+.cbtn:hover { border-color: rgba(255,255,255,.2); color: var(--tx); background: rgba(255,255,255,.08); }
+.cbtn.on {
+  border-color: var(--ac) !important;
+  color: #fff !important;
+  background: rgba(230,57,70,.2) !important;
+  box-shadow: 0 0 12px rgba(230,57,70,.2) !important;
+}
+.cbtn.vf-btn { border-color: rgba(67,97,238,.35); color: var(--blue2); background: rgba(67,97,238,.07); }
+.cbtn.vf-btn.on { background: rgba(67,97,238,.2) !important; border-color: var(--blue) !important; color: #fff !important; }
+.cbtn.vo-btn { border-color: rgba(6,214,160,.3); color: var(--green); background: rgba(6,214,160,.05); }
+.cbtn.vo-btn.on { background: rgba(6,214,160,.2) !important; border-color: var(--green) !important; color: var(--green) !important; }
+.cbtn.ani-link-btn { border-color: rgba(155,93,229,.4); color: #c77dff; background: rgba(155,93,229,.08); text-decoration: none; }
+.cbtn.ani-link-btn:hover { background: rgba(155,93,229,.18); }
+.ctrl-status {
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  color: var(--tx2);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 0 .3rem;
+}
+.ctrl-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,.1);
+  border-top-color: var(--ac);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.watch-player { width: 100%; background: #000; position: relative; display: flex; justify-content: center; align-items: center; }
+.player-inner { width: 75%; max-width: 1100px; position: relative; }
+#langIndicator {
+  display: none;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  background: rgba(0,0,0,.8);
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono';
+  font-size: .64rem;
+  letter-spacing: 1.5px;
+  color: #fff;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+.player-ph {
+  width: 100%;
+  aspect-ratio: 16/9;
+  min-height: 62vh;
+  background: linear-gradient(135deg, #060810, #0c0f1e);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: filter .3s;
+}
+.player-ph:hover { filter: brightness(1.08); }
+.player-ph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(230,57,70,.08) 0%, transparent 70%);
+  transition: opacity .3s;
+}
+.player-ph:hover::after { opacity: 1.5; }
+.ph-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .15;
+  transition: opacity .3s;
+  filter: blur(2px);
+}
+.player-ph:hover .ph-bg { opacity: .22; }
+.play-big {
+  width: 88px; height: 88px;
+  background: linear-gradient(135deg, var(--ac) 0%, #c1121f 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: transform .35s cubic-bezier(.4,0,.2,1), box-shadow .35s;
+  animation: pulseRing 3s ease infinite;
+}
+@keyframes pulseRing {
+  0%,100% { box-shadow: 0 0 40px rgba(230,57,70,.4), 0 0 0 0 rgba(230,57,70,.2); }
+  50% { box-shadow: 0 0 60px rgba(230,57,70,.6), 0 0 0 20px transparent; }
+}
+.player-ph:hover .play-big {
+  transform: scale(1.12);
+  box-shadow: 0 0 80px rgba(230,57,70,.7);
+}
+.ph-lbl {
+  font-family: 'JetBrains Mono';
+  font-size: .72rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(240,244,255,.35);
+  z-index: 2;
+}
+.player-loading {
+  width: 100%;
+  aspect-ratio: 16/9;
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  background: #000;
+}
+.spinner {
+  width: 42px; height: 42px;
+  border: 3px solid rgba(255,255,255,.07);
+  border-top-color: var(--ac);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+.loading-msg {
+  font-family: 'JetBrains Mono';
+  font-size: .62rem;
+  color: var(--tx2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.player-frame { width: 100%; aspect-ratio: 16/9; min-height: 62vh; display: block; border: none; }
+.watch-body {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 0;
+  min-height: 0;
+}
+.watch-main {
+  padding: 1.8rem 2rem;
+  border-right: 1px solid rgba(255,255,255,.05);
+}
+.watch-side {
+  padding: 1.4rem;
+  background: var(--bg2);
+}
+.info-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.chip {
+  font-family: 'JetBrains Mono';
+  font-size: .56rem;
+  letter-spacing: 1.5px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--br);
+  color: var(--tx2);
+  background: rgba(255,255,255,.03);
+  text-transform: uppercase;
+}
+.chip.gold { color: var(--gold); border-color: rgba(255,214,10,.3); background: rgba(255,214,10,.07); }
+.chip.green { color: var(--green); border-color: rgba(6,214,160,.3); background: rgba(6,214,160,.06); }
+.chip.blue { color: var(--blue2); border-color: rgba(67,97,238,.3); background: rgba(67,97,238,.06); }
+.chip.red { color: var(--ac2); border-color: rgba(230,57,70,.3); background: rgba(230,57,70,.06); }
+.chip.purple { color: #c77dff; border-color: rgba(155,93,229,.4); background: rgba(155,93,229,.07); }
+.info-title {
+  font-family: 'Bebas Neue';
+  font-size: 2.6rem;
+  letter-spacing: 3px;
+  margin-bottom: .7rem;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--tx) 0%, rgba(240,244,255,.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.info-desc {
+  font-size: .85rem;
+  color: rgba(240,244,255,.45);
+  line-height: 1.9;
+  margin-bottom: 1.2rem;
+  font-weight: 300;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .6rem 1.2rem;
+  font-size: .78rem;
+  color: var(--tx2);
+}
+.info-grid strong { color: var(--tx); display: block; margin-bottom: 2px; font-weight: 600; }
+.ep-panel {}
+.ep-label {
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  color: var(--tx2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: .8rem;
+}
+.season-tabs { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.stab {
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--br);
+  color: var(--tx2);
+  padding: 6px 14px;
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all .2s;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.stab.on {
+  background: rgba(67,97,238,.15);
+  border-color: var(--blue);
+  color: var(--tx);
+  box-shadow: 0 0 12px rgba(67,97,238,.2);
+}
+.ep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: .4rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.ep {
+  height: 44px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--br);
+  color: var(--tx2);
+  font-family: 'JetBrains Mono';
+  font-size: .62rem;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+.ep:hover, .ep.on {
+  background: rgba(230,57,70,.15);
+  border-color: var(--ac);
+  color: var(--tx);
+  box-shadow: 0 0 10px rgba(230,57,70,.15);
+}
+.ep-loading {
+  font-family: 'JetBrains Mono';
+  font-size: .6rem;
+  color: var(--tx2);
+  padding: .5rem;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.slug-wrap {
+  padding: .8rem 1.4rem;
+  background: rgba(155,93,229,.07);
+  border-top: 1px solid rgba(155,93,229,.2);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.slug-wrap label {
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  color: #c77dff;
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+.slug-wrap input {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(155,93,229,.3);
+  color: var(--tx);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: .78rem;
+  outline: none;
+  flex: 1;
+  min-width: 120px;
+  font-family: 'Outfit';
+}
+.slug-wrap input:focus { border-color: #c77dff; box-shadow: 0 0 0 3px rgba(155,93,229,.15); }
+.slug-wrap button {
+  background: rgba(155,93,229,.2);
+  border: 1px solid rgba(155,93,229,.4);
+  color: #c77dff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono';
+  font-size: .58rem;
+  transition: all .2s;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.slug-wrap button:hover { background: rgba(155,93,229,.35); }
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: var(--card2);
+  border: 1px solid rgba(255,255,255,.1);
+  border-left: 3px solid var(--ac);
+  padding: .9rem 1.2rem;
+  z-index: 1200;
+  font-family: 'JetBrains Mono';
+  font-size: .62rem;
+  transform: translateX(160%);
+  transition: transform .4s cubic-bezier(.175,.885,.32,1.275);
+  max-width: 290px;
+  border-radius: 8px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+}
+.toast.show { transform: translateX(0); }
+.toast b { color: var(--ac2); display: block; margin-bottom: 4px; font-size: .65rem; }
+.toast span { color: var(--tx2); line-height: 1.6; display: block; }
+@media(max-width:900px){
+  .watch-body { grid-template-columns:1fr; }
+  .watch-side { border-top:1px solid var(--br); }
+  .watch-main { padding:1rem; }
+}
+@media(max-width:600px){
+  section { padding:1.5rem 1rem; }
+  .hero-content { padding:1.5rem 1rem 3rem; }
+  .hero-title { font-size:2.8rem; }
+  .grid { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:.7rem; }
+  .topbar { padding:0 .8rem; gap:.6rem; }
+  .tab { padding:0 .6rem; font-size:.54rem; }
+  .search-wrap input { width:140px; }
+  .search-wrap input:focus { width:170px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" id="mainNav">
+  <div class="logo" onclick="goHome()">ILY<span style="-webkit-text-fill-color:var(--ac)">AS</span></div>
+  <div class="tabs">
+    <button class="tab on" onclick="showPage('anime',this)"><span class="dot"></span>Anime</button>
+    <button class="tab" onclick="showPage('series',this)"><span class="dot"></span>Séries</button>
+    <button class="tab" onclick="showPage('films',this)"><span class="dot"></span>Films</button>
+    <button class="tab" onclick="showPage('scan',this)"><span class="dot"></span>Scan & Webtoon</button>
+    <button class="tab" onclick="showPage('catalogue',this)"><span class="dot"></span>Catalogue</button>
+  </div>
+  <div class="search-wrap">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Rechercher…" id="searchInput" oninput="doSearch(this.value)">
+  </div>
+</nav>
+
+<div class="hero" id="heroSection">
+  <div class="hero-bg"></div>
+  <img class="hero-img" id="heroImg" src="" alt="">
+  <div class="hero-fade"></div>
+  <div class="hero-content">
+    <div class="hero-badge" id="heroBadge">À la une</div>
+    <h1 class="hero-title" id="heroTitle">ILYAS</h1>
+    <div class="hero-tags" id="heroTags"></div>
+    <p class="hero-desc" id="heroDesc">Bienvenue sur ILYAS Streaming.</p>
+    <div class="btns">
+      <button class="btn btn-red" onclick="heroPlay()">
+        <svg width="14" height="14" fill="white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        Regarder
+      </button>
+      <button class="btn btn-ghost" onclick="heroInfo()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Infos
+      </button>
+    </div>
+  </div>
+  <div class="hero-dots" id="heroDots"></div>
+</div>
+
+<div class="page on" id="page-anime">
+  <section>
+    <div class="sh"><h2>🎌 Catalogue Anime</h2><span class="sh-sub" id="anime-count"></span><div class="sh-line"></div></div>
+    <div class="filters" id="anime-filters">
+      <button class="fb on" onclick="filterAnime(this,'all')">Tous</button>
+      <button class="fb vf-on" onclick="filterAnime(this,'vf')">🇫🇷 VF dispo</button>
+      <button class="fb" onclick="filterAnime(this,'Action')">Action</button>
+      <button class="fb" onclick="filterAnime(this,'Aventure')">Aventure</button>
+      <button class="fb" onclick="filterAnime(this,'Fantasy')">Fantasy</button>
+      <button class="fb" onclick="filterAnime(this,'Romance')">Romance</button>
+      <button class="fb" onclick="filterAnime(this,'Comédie')">Comédie</button>
+      <button class="fb" onclick="filterAnime(this,'Shonen')">Shonen</button>
+      <button class="fb" onclick="filterAnime(this,'Isekai')">Isekai</button>
+    </div>
+    <div class="grid" id="animeGrid"></div>
+  </section>
+</div>
+<div class="page" id="page-series">
+  <section>
+    <div class="sh"><h2>📺 Catalogue Séries</h2><span class="sh-sub" id="series-count"></span><div class="sh-line"></div></div>
+    <div class="filters" id="series-filters">
+      <button class="fb on" onclick="filterSeries(this,'all')">Toutes</button>
+      <button class="fb vf-on" onclick="filterSeries(this,'vf')">🇫🇷 VF dispo</button>
+      <button class="fb" onclick="filterSeries(this,'Action')">Action</button>
+      <button class="fb" onclick="filterSeries(this,'Drame')">Drame</button>
+      <button class="fb" onclick="filterSeries(this,'Thriller')">Thriller</button>
+      <button class="fb" onclick="filterSeries(this,'Sci-Fi')">Sci-Fi</button>
+      <button class="fb" onclick="filterSeries(this,'Comédie')">Comédie</button>
+      <button class="fb" onclick="filterSeries(this,'Crime')">Crime</button>
+    </div>
+    <div class="grid wide" id="seriesGrid"></div>
+  </section>
+</div>
+<div class="page" id="page-films">
+  <section>
+    <div class="sh"><h2>🎬 Catalogue Films</h2><span class="sh-sub" id="films-count"></span><div class="sh-line"></div></div>
+    <div class="filters" id="films-filters">
+      <button class="fb on" onclick="filterFilms(this,'all')">Tous</button>
+      <button class="fb vf-on" onclick="filterFilms(this,'vf')">🇫🇷 VF dispo</button>
+      <button class="fb" onclick="filterFilms(this,'Action')">Action</button>
+      <button class="fb" onclick="filterFilms(this,'Sci-Fi')">Sci-Fi</button>
+      <button class="fb" onclick="filterFilms(this,'Thriller')">Thriller</button>
+      <button class="fb" onclick="filterFilms(this,'Drame')">Drame</button>
+      <button class="fb" onclick="filterFilms(this,'Horreur')">Horreur</button>
+      <button class="fb" onclick="filterFilms(this,'Comédie')">Comédie</button>
+      <button class="fb" onclick="filterFilms(this,'Animation')">Animation</button>
+    </div>
+    <div class="grid wide" id="filmsGrid"></div>
+  </section>
+</div>
+
+<div class="page" id="page-scan">
+  <section>
+    <div class="sh"><h2>📖 Scan & Webtoon</h2><span class="sh-sub" id="scan-count"></span><div class="sh-line"></div></div>
+    <div class="filters" id="scan-filters">
+      <button class="fb on" onclick="filterScan(this,'all')">Tous</button>
+      <button class="fb" onclick="filterScan(this,'manga')">📚 Manga</button>
+      <button class="fb" onclick="filterScan(this,'webtoon')">📱 Webtoon</button>
+      <button class="fb" onclick="filterScan(this,'manhwa')">🇰🇷 Manhwa</button>
+      <button class="fb" onclick="filterScan(this,'Action')">Action</button>
+      <button class="fb" onclick="filterScan(this,'Romance')">Romance</button>
+      <button class="fb" onclick="filterScan(this,'Fantasy')">Fantasy</button>
+    </div>
+    <div class="grid wide" id="scanGrid"></div>
+  </section>
+</div>
+
+<div class="page" id="page-catalogue">
+  <section>
+    <div class="sh"><h2>🗂️ Catalogue Complet</h2><span class="sh-sub" id="catalogue-count"></span><div class="sh-line"></div></div>
+    <div class="filters" id="catalogue-filters">
+      <button class="fb on" onclick="filterCatalogue(this,'all')">Tout</button>
+      <button class="fb" onclick="filterCatalogue(this,'anime')">🎌 Anime</button>
+      <button class="fb" onclick="filterCatalogue(this,'tv')">📺 Séries</button>
+      <button class="fb" onclick="filterCatalogue(this,'movie')">🎬 Films</button>
+      <button class="fb vf-on" onclick="filterCatalogue(this,'vf')">🇫🇷 VF</button>
+      <button class="fb" onclick="filterCatalogue(this,'Action')">Action</button>
+      <button class="fb" onclick="filterCatalogue(this,'Sci-Fi')">Sci-Fi</button>
+      <button class="fb" onclick="filterCatalogue(this,'Drame')">Drame</button>
+      <button class="fb" onclick="filterCatalogue(this,'Fantasy')">Fantasy</button>
+      <button class="fb" onclick="filterCatalogue(this,'Thriller')">Thriller</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;padding:0 .2rem;">
+      <span style="font-family:'JetBrains Mono';font-size:.6rem;color:var(--tx2);letter-spacing:1.5px;">TRIER :</span>
+      <button class="fb on" id="sort-score" onclick="sortCatalogue(this,'score')">★ Score</button>
+      <button class="fb" id="sort-year" onclick="sortCatalogue(this,'year')">Année</button>
+      <button class="fb" id="sort-alpha" onclick="sortCatalogue(this,'alpha')">A–Z</button>
+    </div>
+    <div class="grid wide" id="catalogueGrid"></div>
+  </section>
+</div>
+
+<div id="watchPage">
+  <div class="watch-topbar">
+    <div class="back-btn" onclick="closePage()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Retour
+    </div>
+    <div class="watch-title-bar" id="watchTitleBar"></div>
+    <div class="movix-badge">Movix VF</div>
+  </div>
+
+  <div class="watch-ctrl">
+    <div class="ctrl-badge-row" id="ctrlLangRow" style="display:none">
+      <div class="ctrl-btns" id="ctrlLangBtns"></div>
+    </div>
+    <div class="ctrl-season-title" id="ctrlSeasonTitle">SAISON 1</div>
+    <div class="ctrl-dropdowns">
+      <select class="ctrl-select" id="epSelect" onchange="onEpSelect(this)">
+        <option>ÉPISODE 1</option>
+      </select>
+      <select class="ctrl-select" id="lecteurSelect" onchange="onLecteurSelect(this)" style="display:none; min-width:180px">
+        <option>LECTEUR 1</option>
+      </select>
+    </div>
+    <div class="ctrl-last-sel" id="ctrlLastSel">DERNIÈRE SÉLECTION : <em>ÉPISODE 1</em></div>
+    <div class="ctrl-nav" id="ctrlNav">
+      <button class="nav-btn prev" onclick="navEp(-1)">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 18l-6-6 6-6"/></svg>
+        Précédent
+      </button>
+      <button class="nav-btn last" onclick="navLastEp()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Dernier épisode
+      </button>
+      <button class="nav-btn next" onclick="navEp(1)">
+        Suivant
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- Panneau lecteurs de secours — Movix en 1er, visible si besoin -->
+    <div class="srv-panel" id="srvPanel" style="display:none">
+      <div class="srv-panel-title">
+        <span id="srvPanelLabel">🎬 Lecteurs disponibles</span>
+        <span class="srv-hint">Si une vidéo ne charge pas, essayez le suivant →</span>
+      </div>
+      <div class="srv-flat-row" id="srvFlatRow"></div>
+    </div>
+
+    <div class="ctrl-pub-msg">Pub insistante ou vidéo indisponible ? <b onclick="rotateServer()">Changer de lecteur →</b></div>
+    <div class="ctrl-row" id="ctrlAniRow" style="display:none">
+      <span class="ctrl-label" id="ctrlAniStatus">
+        <span class="ctrl-status"><div class="ctrl-spinner"></div>Anime-Sama…</span>
+      </span>
+      <div class="ctrl-btns" id="ctrlAniBtns"></div>
+    </div>
+  </div>
+
+  <div class="watch-player">
+    <div class="player-inner">
+    <div id="langIndicator"></div>
+    <div class="player-ph" id="playerPh" onclick="startPlay()">
+      <img class="ph-bg" id="phBg" src="" alt="" onerror="this.style.display='none'">
+      <div class="play-big">
+        <svg width="34" height="34" fill="white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="ph-lbl">Cliquer pour lancer</div>
+    </div>
+    <div class="player-loading" id="playerLoading" style="display:none">
+      <div class="spinner"></div>
+      <div class="loading-msg" id="loadingMsg">Connexion…</div>
+    </div>
+    <iframe class="player-frame" id="playerFrame" src="" allowfullscreen allow="autoplay;fullscreen;encrypted-media;picture-in-picture" style="display:none"></iframe>
+    </div>
+  </div>
+
+  <div class="slug-wrap" id="slugWrap" style="display:none">
+    <label>🔍 Slug Anime-Sama :</label>
+    <input type="text" id="slugInput" placeholder="ex: one-piece">
+    <button onclick="tryManualSlug()">Tester</button>
+  </div>
+
+  <div class="watch-body">
+    <div class="watch-main">
+      <div class="info-chips" id="infoChips"></div>
+      <div class="info-title" id="infoTitle"></div>
+      <p class="info-desc" id="infoDesc"></p>
+      <div class="info-grid" id="infoGrid"></div>
+    </div>
+    <div class="watch-side">
+      <div class="ep-panel" id="epPanel" style="display:none">
+        <div class="ep-label">Saisons &amp; Épisodes</div>
+        <div class="season-tabs" id="seasonTabs"></div>
+        <div class="ep-grid" id="epGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><b id="toastT"></b><span id="toastX"></span></div>
+
+<script>
+// ══ DONNÉES ══════════════════════════════════════════════════════════
+const ANIME=[{type:'anime',title:'One Piece',malId:21,tmdbId:37854,year:1999,seasons:1,eps:1100,score:9.0,vf:true,aniSlug:'one-piece',aniSeasons:21,genres:['Action','Aventure','Shonen'],desc:'Monkey D. Luffy explore les mers pour devenir le Roi des Pirates et trouver le légendaire trésor One Piece.',img:'https://cdn.myanimelist.net/images/anime/6/73245l.jpg'},{type:'anime',title:'Naruto Shippuden',malId:1735,tmdbId:31910,year:2007,seasons:1,eps:500,score:8.6,vf:true,aniSlug:'naruto-shippuden',aniSeasons:21,genres:['Action','Aventure','Shonen'],desc:'Naruto Uzumaki continue sa formation pour protéger ses proches et devenir Hokage.',img:'https://cdn.myanimelist.net/images/anime/5/17407l.jpg'},{type:'anime',title:'Naruto',malId:20,tmdbId:46260,year:2002,seasons:1,eps:220,score:7.9,vf:true,aniSlug:'naruto',aniSeasons:5,genres:['Action','Aventure','Shonen'],desc:'Naruto Uzumaki, jeune ninja porteur du démon-renard, rêve de devenir le chef de son village.',img:'https://cdn.myanimelist.net/images/anime/13/17405l.jpg'},{type:'anime',title:'Attack on Titan',malId:16498,tmdbId:1429,year:2013,seasons:4,eps:87,score:9.1,vf:true,aniSlug:'shingeki-no-kyojin',aniSeasons:4,genres:['Action','Drame','Seinen'],desc:"L'humanité survit derrière des murs colossaux pour se protéger des Titans.",img:'https://cdn.myanimelist.net/images/anime/10/47347l.jpg'},{type:'anime',title:'Demon Slayer',malId:38000,tmdbId:85937,year:2019,seasons:4,eps:55,score:8.7,vf:true,aniSlug:'demon-slayer',aniSeasons:4,genres:['Action','Fantasy','Shonen'],desc:"Tanjiro Kamado devient chasseur de démons après que sa famille est massacrée.",img:'https://cdn.myanimelist.net/images/anime/1286/99889l.jpg'},{type:'anime',title:'Jujutsu Kaisen',malId:40748,tmdbId:95479,year:2020,seasons:2,eps:47,score:8.7,vf:true,aniSlug:'jujutsu-kaisen',aniSeasons:2,genres:['Action','Fantasy','Shonen'],desc:"Yuji Itadori ingère un doigt maudit et rejoint une école secrète de sorciers.",img:'https://cdn.myanimelist.net/images/anime/1171/109222l.jpg'},{type:'anime',title:'Fullmetal Alchemist: Brotherhood',malId:5114,tmdbId:31911,year:2009,seasons:1,eps:64,score:9.1,vf:true,aniSlug:'fullmetal-alchemist-brotherhood',aniSeasons:1,genres:['Action','Fantasy','Aventure'],desc:"Deux frères alchimistes cherchent la Pierre Philosophale pour restaurer leurs corps.",img:'https://cdn.myanimelist.net/images/anime/1223/96541l.jpg'},{type:'anime',title:'Death Note',malId:1535,tmdbId:13916,year:2006,seasons:1,eps:37,score:8.6,vf:true,aniSlug:'death-note',aniSeasons:1,genres:['Thriller','Surnaturel','Seinen'],desc:"Light Yagami trouve un carnet qui tue toute personne dont il écrit le nom.",img:'https://cdn.myanimelist.net/images/anime/9/9453l.jpg'},{type:'anime',title:'Bleach',malId:269,tmdbId:30984,year:2004,seasons:1,eps:366,score:7.9,vf:true,aniSlug:'bleach',aniSeasons:1,genres:['Action','Aventure','Shonen'],desc:"Ichigo Kurosaki acquiert les pouvoirs d'un Shinigami.",img:'https://cdn.myanimelist.net/images/anime/3/40451l.jpg'},{type:'anime',title:'Hunter x Hunter (2011)',malId:11061,tmdbId:46298,year:2011,seasons:1,eps:148,score:9.0,vf:true,aniSlug:'hunter-x-hunter',aniSeasons:6,genres:['Action','Aventure','Shonen'],desc:"Gon Freecss part à la recherche de son père en devenant Hunter.",img:'https://cdn.myanimelist.net/images/anime/11/33657l.jpg'},{type:'anime',title:'Dragon Ball Z',malId:813,tmdbId:12971,year:1989,seasons:1,eps:291,score:8.1,vf:true,aniSlug:'dragon-ball-z',aniSeasons:9,genres:['Action','Aventure','Shonen'],desc:"Goku et ses alliés défendent la Terre contre des envahisseurs extraterrestres.",img:'https://cdn.myanimelist.net/images/anime/5/19810l.jpg'},{type:'anime',title:'Dragon Ball Super',malId:30694,tmdbId:62715,year:2015,seasons:1,eps:131,score:7.4,vf:true,aniSlug:'dragon-ball-super',aniSeasons:1,genres:['Action','Aventure','Shonen'],desc:"Goku et ses amis affrontent de nouveaux dieux et guerriers issus d'univers parallèles.",img:'https://cdn.myanimelist.net/images/anime/1070/99739l.jpg'},{type:'anime',title:'My Hero Academia',malId:31964,tmdbId:65930,year:2016,seasons:7,eps:138,score:8.0,vf:true,aniSlug:'my-hero-academia',aniSeasons:7,genres:['Action','Superhéros','Shonen'],desc:"Izuku Midoriya, né sans pouvoir dans un monde de super-héros, rêve de devenir le héros numéro 1.",img:'https://cdn.myanimelist.net/images/anime/10/78745l.jpg'},{type:'anime',title:'One Punch Man',malId:30276,tmdbId:63926,year:2015,seasons:2,eps:24,score:8.7,vf:true,aniSlug:'one-punch-man',aniSeasons:2,genres:['Action','Comédie','Seinen'],desc:"Saitama est si puissant qu'il bat tout le monde en un seul coup.",img:'https://cdn.myanimelist.net/images/anime/12/76049l.jpg'},{type:'anime',title:'Sword Art Online',malId:11757,tmdbId:45782,year:2012,seasons:3,eps:50,score:7.2,vf:true,aniSlug:'sword-art-online',aniSeasons:3,genres:['Action','Fantasy','Romance'],desc:"Des milliers de joueurs sont piégés dans un jeu de réalité virtuelle mortel.",img:'https://cdn.myanimelist.net/images/anime/11/39717l.jpg'},{type:'anime',title:'Tokyo Ghoul',malId:22319,tmdbId:61374,year:2014,seasons:4,eps:49,score:7.8,vf:true,aniSlug:'tokyo-ghoul',aniSeasons:4,genres:['Action','Horreur','Seinen'],desc:"Kaneki Ken survit à une attaque de goule et se retrouve mi-humain mi-goule.",img:'https://cdn.myanimelist.net/images/anime/5/64449l.jpg'},{type:'anime',title:'Re:Zero',malId:31240,tmdbId:68333,year:2016,seasons:3,eps:50,score:8.3,vf:true,aniSlug:'re-zero',aniSeasons:3,genres:['Fantasy','Drame','Romance'],desc:"Subaru Natsuki découvre qu'il revit sans cesse au même point après chaque mort.",img:'https://cdn.myanimelist.net/images/anime/11/79410l.jpg'},{type:'anime',title:'Overlord',malId:29803,tmdbId:62745,year:2015,seasons:4,eps:52,score:8.0,vf:true,aniSlug:'overlord',aniSeasons:4,genres:['Action','Fantasy','Isekai'],desc:"Un joueur se retrouve coincé dans son MMORPG sous forme de squelette tout-puissant.",img:'https://cdn.myanimelist.net/images/anime/7/88019l.jpg'},{type:'anime',title:'Chainsaw Man',malId:44511,tmdbId:114410,year:2022,seasons:1,eps:12,score:8.7,vf:true,aniSlug:'chainsaw-man',aniSeasons:1,genres:['Action','Horreur','Seinen'],desc:"Denji fusionne avec son démon-chiot Pochita pour devenir le Chainsaw Man.",img:'https://cdn.myanimelist.net/images/anime/1806/126216l.jpg'},{type:'anime',title:'Spy × Family',malId:50265,tmdbId:120089,year:2022,seasons:2,eps:37,score:8.6,vf:true,aniSlug:'spy-x-family',aniSeasons:2,genres:['Comédie','Action','Romance'],desc:"Un espion, une tueuse et une enfant télépathe forment une fausse famille.",img:'https://cdn.myanimelist.net/images/anime/1441/122795l.jpg'},{type:'anime',title:'Vinland Saga',malId:37521,tmdbId:88070,year:2019,seasons:2,eps:48,score:8.7,vf:false,aniSlug:'vinland-saga',aniSeasons:2,genres:['Action','Aventure','Seinen'],desc:"Thorfinn cherche à venger son père tout en grandissant dans la guerre viking.",img:'https://cdn.myanimelist.net/images/anime/1500/103005l.jpg'},{type:'anime',title:'Fairy Tail',malId:6702,tmdbId:46261,year:2009,seasons:1,eps:328,score:7.9,vf:true,aniSlug:'fairy-tail',aniSeasons:9,genres:['Action','Fantasy','Comédie'],desc:"Natsu et ses amis de la guilde Fairy Tail parcourent le royaume d'Ishgar.",img:'https://cdn.myanimelist.net/images/anime/5/18179l.jpg'},{type:'anime',title:'Black Clover',malId:34572,tmdbId:72636,year:2017,seasons:1,eps:170,score:8.0,vf:true,aniSlug:'black-clover',aniSeasons:4,genres:['Action','Fantasy','Shonen'],desc:"Asta, né sans magie, rêve de devenir l'Empereur Magique grâce à sa puissance antimagie.",img:'https://cdn.myanimelist.net/images/anime/2/93987l.jpg'},{type:'anime',title:'Blue Lock',malId:49596,tmdbId:209867,year:2022,seasons:2,eps:24,score:8.5,vf:true,aniSlug:'blue-lock',aniSeasons:2,genres:['Sport','Action','Seinen'],desc:"300 joueurs de foot s'affrontent dans un programme radical pour devenir le meilleur attaquant.",img:'https://cdn.myanimelist.net/images/anime/1842/136321l.jpg'},{type:'anime',title:'No Game No Life',malId:19815,tmdbId:61701,year:2014,seasons:1,eps:12,score:8.1,vf:false,aniSlug:'no-game-no-life',aniSeasons:1,genres:['Fantasy','Comédie','Isekai'],desc:"Deux frères génies sont transportés dans un monde où tout se décide par des jeux.",img:'https://cdn.myanimelist.net/images/anime/1074/111944l.jpg'},{type:'anime',title:'Black Butler',malId:4898,tmdbId:30254,year:2008,seasons:3,eps:36,score:7.7,vf:true,aniSlug:'black-butler',aniSeasons:3,genres:['Fantastique','Mystère','Seinen'],desc:"Dans l'Angleterre victorienne, Ciel Phantomhive et son démon-serveur résolvent des affaires sombres.",img:'https://cdn.myanimelist.net/images/anime/3/23943l.jpg'},{type:'anime',title:'Cowboy Bebop',malId:1,tmdbId:30991,year:1998,seasons:1,eps:26,score:8.8,vf:true,aniSlug:'cowboy-bebop',aniSeasons:1,genres:['Action','Sci-Fi','Seinen'],desc:"Des chasseurs de primes voyagent dans l'espace à bord du vaisseau Bebop.",img:'https://cdn.myanimelist.net/images/anime/4/19644l.jpg'},{type:'anime',title:'Neon Genesis Evangelion',malId:30,tmdbId:1372,year:1995,seasons:1,eps:26,score:8.5,vf:true,aniSlug:'neon-genesis-evangelion',aniSeasons:1,genres:['Sci-Fi','Mecha','Psychologique'],desc:"Des adolescents pilotent des robots géants pour défendre l'humanité contre les Anges.",img:'https://cdn.myanimelist.net/images/anime/1314/108941l.jpg'},{type:'anime',title:'Steins;Gate',malId:9253,tmdbId:45757,year:2011,seasons:1,eps:24,score:9.1,vf:false,aniSlug:'steins-gate',aniSeasons:2,genres:['Sci-Fi','Thriller','Romance'],desc:"Rintarou Okabe invente accidentellement un téléphone qui peut envoyer des messages dans le passé.",img:'https://cdn.myanimelist.net/images/anime/5/73199l.jpg'},{type:'anime',title:'Code Geass',malId:1575,tmdbId:43758,year:2006,seasons:2,eps:50,score:8.7,vf:true,aniSlug:'code-geass',aniSeasons:2,genres:['Action','Mecha','Seinen'],desc:"Lelouch obtient le pouvoir de Geass et décide de détruire l'Empire Britannia.",img:'https://cdn.myanimelist.net/images/anime/5/50331l.jpg'},{type:'anime',title:'Haikyuu!!',malId:20583,tmdbId:64285,year:2014,seasons:4,eps:85,score:8.7,vf:false,aniSlug:'haikyuu',aniSeasons:4,genres:['Sport','Comédie','Shonen'],desc:"Hinata Shouyou veut devenir le meilleur joueur de volley-ball malgré sa taille.",img:'https://cdn.myanimelist.net/images/anime/7/76014l.jpg'},{type:'anime',title:'Mob Psycho 100',malId:32182,tmdbId:66940,year:2016,seasons:3,eps:37,score:8.6,vf:false,aniSlug:'mob-psycho-100',aniSeasons:3,genres:['Action','Comédie','Seinen'],desc:"Shigeo Kageyama, adolescent aux pouvoirs psy phénoménaux, travaille pour un escroc.",img:'https://cdn.myanimelist.net/images/anime/8/80356l.jpg'},{type:'anime',title:'That Time I Got Reincarnated as a Slime',malId:37430,tmdbId:88795,year:2018,seasons:3,eps:48,score:8.1,vf:true,aniSlug:'tensura',aniSeasons:3,genres:['Action','Fantasy','Isekai'],desc:"Un salaryman réincarné en slime bâtit une nation de monstres.",img:'https://cdn.myanimelist.net/images/anime/1694/93337l.jpg'},{type:'anime',title:'The Rising of the Shield Hero',malId:35790,tmdbId:80012,year:2019,seasons:3,eps:50,score:7.9,vf:true,aniSlug:'tate-no-yuusha',aniSeasons:3,genres:['Action','Fantasy','Isekai'],desc:"Naofumi est invoqué comme héros du Bouclier dans un monde fantastique mais est aussitôt trahi.",img:'https://cdn.myanimelist.net/images/anime/1245/95486l.jpg'},{type:'anime',title:'Dragon Ball',malId:223,tmdbId:12609,year:1986,seasons:1,eps:153,score:7.9,vf:true,aniSlug:'dragon-ball',aniSeasons:5,genres:['Action','Aventure','Comédie'],desc:"Les aventures de Son Goku enfant à la recherche des Dragon Balls.",img:'https://cdn.myanimelist.net/images/anime/6/7703l.jpg'},{type:'anime',title:'Sailor Moon',malId:530,tmdbId:30991,year:1992,seasons:5,eps:200,score:7.7,vf:true,aniSlug:'sailor-moon',aniSeasons:5,genres:['Action','Romance','Shojo'],desc:"Usagi Tsukino se transforme en Sailor Moon pour protéger la Terre.",img:'https://cdn.myanimelist.net/images/anime/3/56842l.jpg'},{type:'anime',title:'Slam Dunk',malId:1144,tmdbId:32014,year:1993,seasons:1,eps:101,score:8.5,vf:true,aniSlug:'slam-dunk',aniSeasons:4,genres:['Sport','Comédie','Shonen'],desc:"Hanamichi Sakuragi intègre l'équipe de basket du lycée Shohoku.",img:'https://cdn.myanimelist.net/images/anime/1/10645l.jpg'},{type:'anime',title:'Saint Seiya',malId:1254,tmdbId:61931,year:1986,seasons:1,eps:114,score:8.1,vf:true,aniSlug:'saint-seiya',aniSeasons:5,genres:['Action','Fantasy','Shonen'],desc:"Les Chevaliers du Zodiaque se battent pour protéger la déesse Athéna.",img:'https://cdn.myanimelist.net/images/anime/4/22189l.jpg'},{type:'anime',title:'GTO: Great Teacher Onizuka',malId:245,tmdbId:14315,year:1999,seasons:1,eps:43,score:8.7,vf:true,aniSlug:'gto',aniSeasons:1,genres:['Comédie','Drame','Seinen'],desc:"Eikichi Onizuka, ancien chef de gang, devient professeur dans un lycée difficile.",img:'https://cdn.myanimelist.net/images/anime/13/21781l.jpg'},{type:'anime',title:'Yu Yu Hakusho',malId:392,tmdbId:21040,year:1992,seasons:4,eps:112,score:8.5,vf:true,aniSlug:'yu-yu-hakusho',aniSeasons:4,genres:['Action','Surnaturel','Shonen'],desc:"Yusuke Urameshi revient à la vie en tant que détective du monde des esprits.",img:'https://cdn.myanimelist.net/images/anime/8/47487l.jpg'},{type:'anime',title:'Rurouni Kenshin',malId:45,tmdbId:30965,year:1996,seasons:3,eps:94,score:8.3,vf:true,aniSlug:'rurouni-kenshin',aniSeasons:3,genres:['Action','Romance','Seinen'],desc:"Kenshin Himura, ancien assassin, jure de ne plus jamais tuer et protège les innocents.",img:'https://cdn.myanimelist.net/images/anime/7/31573l.jpg'},{type:'anime',title:'Berserk (1997)',malId:33,tmdbId:20931,year:1997,seasons:1,eps:25,score:8.6,vf:true,aniSlug:'berserk',aniSeasons:1,genres:['Action','Fantasy','Seinen'],desc:"Guts, guerrier solitaire, rejoint la troupe des faucons menée par Griffith.",img:'https://cdn.myanimelist.net/images/anime/1375/121599l.jpg'},{type:'anime',title:'Cardcaptor Sakura',malId:232,tmdbId:14900,year:1998,seasons:3,eps:70,score:8.2,vf:true,aniSlug:'cardcaptor-sakura',aniSeasons:3,genres:['Fantasy','Romance','Shojo'],desc:"Sakura Kinomoto doit capturer les Cartes Clow pour éviter une catastrophe.",img:'https://cdn.myanimelist.net/images/anime/3/56843l.jpg'},{type:'anime',title:'Pokémon',malId:527,tmdbId:60572,year:1997,seasons:1,eps:1195,score:7.3,vf:true,aniSlug:'pokemon',aniSeasons:22,genres:['Aventure','Comédie','Shonen'],desc:"Sacha Ketchum part à l'aventure avec Pikachu pour devenir le meilleur dresseur.",img:'https://cdn.myanimelist.net/images/anime/1/37001l.jpg'},{type:'anime',title:'Shaman King',malId:630,tmdbId:46838,year:2001,seasons:1,eps:64,score:7.7,vf:true,aniSlug:'shaman-king',aniSeasons:1,genres:['Action','Aventure','Shonen'],desc:"Yoh Asakura veut devenir le Shaman King pour fusionner avec le Grand Esprit.",img:'https://cdn.myanimelist.net/images/anime/6/5697l.jpg'},{type:'anime',title:'Gintama',malId:918,tmdbId:46398,year:2006,seasons:1,eps:367,score:9.0,vf:false,aniSlug:'gintama',aniSeasons:4,genres:['Comédie','Action','Seinen'],desc:"Dans un Edo envahi par des aliens, Gintoki Sakata vit des aventures désopilantes.",img:'https://cdn.myanimelist.net/images/anime/3/72078l.jpg'},{type:'anime',title:'Mushoku Tensei',malId:39535,tmdbId:95479,year:2021,seasons:2,eps:23,score:8.4,vf:false,aniSlug:'mushoku-tensei',aniSeasons:2,genres:['Fantasy','Isekai','Aventure'],desc:"Un NEET réincarné dans un monde de magie décide de ne pas gâcher sa deuxième vie.",img:'https://cdn.myanimelist.net/images/anime/1530/117776l.jpg'},{type:'anime',title:'Boruto: Naruto Next Generations',malId:34566,tmdbId:65270,year:2017,seasons:1,eps:293,score:5.8,vf:true,aniSlug:'boruto',aniSeasons:1,genres:['Action','Aventure','Shonen'],desc:"Boruto Uzumaki, fils de Naruto, grandit dans la nouvelle ère des ninjas.",img:'https://cdn.myanimelist.net/images/anime/5/85831l.jpg'},{type:'anime',title:'Boruto: Two Blue Vortex',malId:55791,tmdbId:246822,year:2023,seasons:1,eps:24,score:7.5,vf:true,aniSlug:'boruto-two-blue-vortex',aniSeasons:1,genres:['Action','Aventure','Shonen'],desc:"Boruto revient plus fort après un timeskip pour affronter des menaces cosmiques.",img:'https://cdn.myanimelist.net/images/anime/1326/138021l.jpg'},{type:'anime',title:'Dr. Stone',malId:38691,tmdbId:85552,year:2019,seasons:3,eps:57,score:8.2,vf:true,aniSlug:'dr-stone',aniSeasons:3,genres:['Aventure','Sci-Fi','Shonen'],desc:"Après que l'humanité est pétrifiée, Senku utilise la science pour rebâtir la civilisation.",img:'https://cdn.myanimelist.net/images/anime/1613/102576l.jpg'},{type:'anime',title:'The Seven Deadly Sins',malId:23755,tmdbId:63960,year:2014,seasons:5,eps:100,score:7.8,vf:true,aniSlug:'seven-deadly-sins',aniSeasons:5,genres:['Action','Fantasy','Shonen'],desc:"La princesse Elizabeth recherche les Sept Péchés Capitaux pour sauver son royaume.",img:'https://cdn.myanimelist.net/images/anime/8/65409l.jpg'},{type:'anime',title:'Assassination Classroom',malId:24833,tmdbId:60783,year:2015,seasons:2,eps:47,score:8.1,vf:true,aniSlug:'assassination-classroom',aniSeasons:2,genres:['Comédie','Action','Shonen'],desc:"Une classe doit assassiner leur professeur extraterrestre avant qu'il ne détruise la Terre.",img:'https://cdn.myanimelist.net/images/anime/5/76996l.jpg'},{type:'anime',title:'Tokyo Revengers',malId:42249,tmdbId:120089,year:2021,seasons:3,eps:62,score:7.9,vf:true,aniSlug:'tokyo-revengers',aniSeasons:3,genres:['Action','Drame','Shonen'],desc:"Takemichi voyage dans le passé pour sauver sa petite amie.",img:'https://cdn.myanimelist.net/images/anime/1839/122012l.jpg'},{type:'anime',title:'The Promised Neverland',malId:37779,tmdbId:85552,year:2019,seasons:2,eps:23,score:8.6,vf:true,aniSlug:'promised-neverland',aniSeasons:2,genres:['Thriller','Mystère','Shonen'],desc:"Emma et ses amis découvrent qu'ils sont élevés comme nourriture pour des démons.",img:'https://cdn.myanimelist.net/images/anime/1815/120571l.jpg'},{type:'anime',title:"Jojo's Bizarre Adventure",malId:12,tmdbId:68169,year:2012,seasons:6,eps:190,score:8.0,vf:true,aniSlug:'jojo-bizarre-adventure',aniSeasons:6,genres:['Action','Aventure','Seinen'],desc:"L'épopée multigénérationnelle de la famille Joestar contre des ennemis aux pouvoirs surnaturels.",img:'https://cdn.myanimelist.net/images/anime/3/40451l.jpg'},{type:'anime',title:'Gurren Lagann',malId:2001,tmdbId:30995,year:2007,seasons:1,eps:27,score:8.7,vf:true,aniSlug:'gurren-lagann',aniSeasons:1,genres:['Action','Sci-Fi','Mecha'],desc:"Simon et Kamina percent la croûte terrestre pour affronter un tyran qui opprime l'humanité.",img:'https://cdn.myanimelist.net/images/anime/4/33657l.jpg'},{type:'anime',title:'Kuroko no Basket',malId:11771,tmdbId:46298,year:2012,seasons:3,eps:75,score:8.1,vf:true,aniSlug:'kuroko-no-basket',aniSeasons:3,genres:['Sport','Shonen'],desc:"Kuroko Tetsuya aide son lycée à affronter les cinq génies de la génération des miracles.",img:'https://cdn.myanimelist.net/images/anime/7/37764l.jpg'},{type:'anime',title:'Kaguya-sama: Love is War',malId:37999,tmdbId:93571,year:2019,seasons:3,eps:37,score:8.5,vf:false,aniSlug:'kaguya-sama',aniSeasons:3,genres:['Romance','Comédie','Seinen'],desc:"Deux lycéens brillants s'affrontent pour forcer l'autre à avouer en premier.",img:'https://cdn.myanimelist.net/images/anime/1295/97308l.jpg'},{type:'anime',title:"Frieren: Beyond Journey's End",malId:52991,tmdbId:209867,year:2023,seasons:1,eps:28,score:9.3,vf:true,aniSlug:'frieren',aniSeasons:1,genres:['Fantasy','Aventure','Seinen'],desc:"Frieren, elfe magicienne, réfléchit au temps qui passe en continuant de voyager.",img:'https://cdn.myanimelist.net/images/anime/1015/138007l.jpg'},{type:'anime',title:'Oshi no Ko',malId:52034,tmdbId:209867,year:2023,seasons:2,eps:23,score:8.7,vf:true,aniSlug:'oshi-no-ko',aniSeasons:2,genres:['Drame','Mystère','Seinen'],desc:"Un pédiatre réincarné en fils de son idole dévoile les coulisses de l'industrie du divertissement.",img:'https://cdn.myanimelist.net/images/anime/1812/134736l.jpg'},{type:'anime',title:'Solo Leveling',malId:57631,tmdbId:243671,year:2024,seasons:2,eps:24,score:8.6,vf:true,aniSlug:'solo-leveling',aniSeasons:2,genres:['Action','Fantasy','Manhwa'],desc:"Sung Jin-Woo, le chasseur le plus faible, obtient un système unique pour monter en puissance.",img:'https://cdn.myanimelist.net/images/anime/1329/142469l.jpg'},{type:'anime',title:'Dandadan',malId:57334,tmdbId:247896,year:2024,seasons:1,eps:12,score:8.6,vf:true,aniSlug:'dandadan',aniSeasons:1,genres:['Action','Comédie','Surnaturel'],desc:"Momo et Okarun se retrouvent mêlés à des phénomènes paranormaux étranges.",img:'https://cdn.myanimelist.net/images/anime/1080/142520l.jpg'},{type:'anime',title:'Bleach: Thousand-Year Blood War',malId:41467,tmdbId:30984,year:2022,seasons:3,eps:42,score:9.0,vf:true,aniSlug:'bleach-tybw',aniSeasons:3,genres:['Action','Aventure','Shonen'],desc:"L'arc final de Bleach : une guerre sanglante contre l'Empire Vandenreich.",img:'https://cdn.myanimelist.net/images/anime/1796/122098l.jpg'},{type:'anime',title:'Jujutsu Kaisen Season 2',malId:51009,tmdbId:95479,year:2023,seasons:1,eps:23,score:9.0,vf:true,aniSlug:'jujutsu-kaisen-2',aniSeasons:1,genres:['Action','Fantasy','Shonen'],desc:"La catastrophe de Shibuya : la saison 2 élève JJK au rang des meilleurs shonens.",img:'https://cdn.myanimelist.net/images/anime/1792/138022l.jpg'},{type:'anime',title:'Demon Slayer: Swordsmith Village Arc',malId:51019,tmdbId:85937,year:2023,seasons:1,eps:11,score:8.8,vf:true,aniSlug:'demon-slayer-s3',aniSeasons:1,genres:['Action','Fantasy','Shonen'],desc:"Tanjiro part au village des forgerons et affronte les démons du premier rang.",img:'https://cdn.myanimelist.net/images/anime/1695/138282l.jpg'},{type:'anime',title:'Kaiju No. 8',malId:57548,tmdbId:238384,year:2024,seasons:1,eps:12,score:8.0,vf:true,aniSlug:'kaiju-no-8',aniSeasons:1,genres:['Action','Sci-Fi','Shonen'],desc:"Kafka Hibino se transforme en kaiju et tente d'infiltrer les forces de défense.",img:'https://cdn.myanimelist.net/images/anime/1629/141523l.jpg'},{type:'anime',title:'Delicious in Dungeon',malId:52701,tmdbId:243249,year:2024,seasons:1,eps:24,score:8.7,vf:true,aniSlug:'dungeon-meshi',aniSeasons:1,genres:['Fantasy','Aventure','Comédie'],desc:"Laios cuisine et mange les monstres qu'il rencontre dans un donjon.",img:'https://cdn.myanimelist.net/images/anime/1966/138464l.jpg'},{type:'anime',title:'Demon Slayer: Mugen Train',malId:43430,tmdbId:635302,year:2020,seasons:1,eps:1,score:8.3,vf:true,aniSlug:'demon-slayer-mugen',aniSeasons:1,genres:['Action','Fantasy','Shonen'],desc:"Tanjiro monte à bord du Train de l'Infini pour une mission avec Rengoku.",img:'https://cdn.myanimelist.net/images/anime/1704/106947l.jpg'},{type:'anime',title:'Your Name',malId:32281,tmdbId:372058,year:2016,seasons:1,eps:1,score:8.9,vf:true,aniSlug:'your-name',aniSeasons:1,genres:['Romance','Fantasy','Drame'],desc:"Deux lycéens se retrouvent mystérieusement échangeant leurs corps pendant leur sommeil.",img:'https://cdn.myanimelist.net/images/anime/5/87048l.jpg'},{type:'anime',title:'Spirited Away',malId:523,tmdbId:129,year:2001,seasons:1,eps:1,score:9.0,vf:true,aniSlug:'spirited-away',aniSeasons:1,genres:['Fantasy','Aventure','Famille'],desc:"Chihiro se retrouve dans le monde des esprits et doit travailler pour libérer ses parents.",img:'https://cdn.myanimelist.net/images/anime/6/79597l.jpg'},{type:'anime',title:'Princess Mononoke',malId:164,tmdbId:128,year:1997,seasons:1,eps:1,score:8.7,vf:true,aniSlug:'princess-mononoke',aniSeasons:1,genres:['Fantasy','Aventure','Seinen'],desc:"Ashitaka voyage vers l'ouest et se retrouve dans le conflit entre humains et forêt.",img:'https://cdn.myanimelist.net/images/anime/7/75919l.jpg'},{type:'anime',title:'Weathering With You',malId:38826,tmdbId:573435,year:2019,seasons:1,eps:1,score:8.5,vf:true,aniSlug:'weathering-with-you',aniSeasons:1,genres:['Romance','Fantasy','Drame'],desc:"Hodaka rencontre Hina, une fille capable de faire apparaître le soleil dans un Tokyo pluvieux.",img:'https://cdn.myanimelist.net/images/anime/1132/112717l.jpg'},{type:'anime',title:'Suzume',malId:50594,tmdbId:952374,year:2022,seasons:1,eps:1,score:8.3,vf:true,aniSlug:'suzume',aniSeasons:1,genres:['Aventure','Fantasy','Romance'],desc:"Suzume doit fermer des portes magiques à travers le Japon pour stopper des catastrophes.",img:'https://cdn.myanimelist.net/images/anime/1706/139027l.jpg'},{type:'anime',title:'A Silent Voice',malId:28851,tmdbId:378064,year:2016,seasons:1,eps:1,score:8.9,vf:true,aniSlug:'koe-no-katachi',aniSeasons:1,genres:['Drame','Romance','Slice of Life'],desc:"Un garçon cherche à se racheter auprès de la camarade sourde qu'il avait tourmentée.",img:'https://cdn.myanimelist.net/images/anime/1122/96435l.jpg'}];
+
+const SERIES=[{type:'tv',title:'Breaking Bad',tmdbId:1396,year:2008,seasons:5,eps:62,score:9.5,vf:true,genres:['Thriller','Drame','Crime'],desc:"Un professeur de chimie atteint d'un cancer se tourne vers la production de drogue.",img:'https://image.tmdb.org/t/p/w342/ggFHVNu6YYI5L9pCfOacjizRGt.jpg'},{type:'tv',title:'Better Call Saul',tmdbId:60059,year:2015,seasons:6,eps:63,score:9.0,vf:true,genres:['Drame','Crime','Thriller'],desc:"L'histoire de Jimmy McGill qui devient peu à peu Saul Goodman.",img:'https://image.tmdb.org/t/p/w342/fC2HDm5t0kHl7mTm7jxMR31b7by.jpg'},{type:'tv',title:'The Wire',tmdbId:1438,year:2002,seasons:5,eps:60,score:9.3,vf:true,genres:['Crime','Drame','Thriller'],desc:"La guerre contre la drogue à Baltimore vue des deux côtés.",img:'https://image.tmdb.org/t/p/w342/4lbclFySvugI51fwsyxBTOm4DqK.jpg'},{type:'tv',title:'The Sopranos',tmdbId:1398,year:1999,seasons:6,eps:86,score:9.2,vf:true,genres:['Crime','Drame'],desc:"Tony Soprano jongle entre sa vie de chef mafieux et ses crises d'angoisse.",img:'https://image.tmdb.org/t/p/w342/57okJMs7soBHFrRJznuB0rMJrkc.jpg'},{type:'tv',title:'Ozark',tmdbId:69002,year:2017,seasons:4,eps:44,score:8.5,vf:true,genres:['Thriller','Drame','Crime'],desc:"Un financier blanchit de l'argent pour un cartel mexicain.",img:'https://image.tmdb.org/t/p/w342/pCGyPVrI9Fzc5LUzHSqnCkgNn0j.jpg'},{type:'tv',title:'Peaky Blinders',tmdbId:60574,year:2013,seasons:6,eps:36,score:8.8,vf:true,genres:['Drame','Crime','Thriller'],desc:"L'ascension de la famille Shelby, un clan criminel de Birmingham.",img:'https://image.tmdb.org/t/p/w342/vUUqzWa2LnHIVqkaKVlVGkPaQRG.jpg'},{type:'tv',title:'Narcos',tmdbId:63351,year:2015,seasons:3,eps:30,score:8.8,vf:true,genres:['Crime','Biographie','Thriller'],desc:"L'histoire vraie de l'ascension et de la chute de Pablo Escobar.",img:'https://image.tmdb.org/t/p/w342/rTmal9fDbwh5F0waol2hq35U4ah.jpg'},{type:'tv',title:'Mindhunter',tmdbId:67649,year:2017,seasons:2,eps:19,score:8.6,vf:true,genres:['Crime','Thriller','Drame'],desc:"Deux agents du FBI fondent l'unité de sciences du comportement.",img:'https://image.tmdb.org/t/p/w342/fsDVzFj5sMlmGfn4tENH5XnmUlN.jpg'},{type:'tv',title:'True Detective',tmdbId:46648,year:2014,seasons:4,eps:29,score:9.0,vf:true,genres:['Crime','Mystère','Thriller'],desc:"Deux détectives louisianais enquêtent sur un meurtre rituel sur 17 ans.",img:'https://image.tmdb.org/t/p/w342/aAHjLk0KvZbSi7bkAQRSEtjGFDV.jpg'},{type:'tv',title:'Dexter',tmdbId:1405,year:2006,seasons:8,eps:96,score:8.6,vf:true,genres:['Crime','Thriller','Drame'],desc:"Dexter Morgan, expert en analyse de sang le jour, est un serial killer la nuit.",img:'https://image.tmdb.org/t/p/w342/58H6Ctze1nnpS2MoEcQjFSZoR0i.jpg'},{type:'tv',title:'Prison Break',tmdbId:2288,year:2005,seasons:5,eps:90,score:8.3,vf:true,genres:['Thriller','Crime','Action'],desc:"Michael Scofield se fait emprisonner pour faire évader son frère condamné à mort.",img:'https://image.tmdb.org/t/p/w342/5E1BhkCgjxFsHCr9pGHlHMbFCph.jpg'},{type:'tv',title:'Succession',tmdbId:76331,year:2018,seasons:4,eps:39,score:8.8,vf:true,genres:['Drame','Comédie','Thriller'],desc:"Les enfants du magnat des médias Logan Roy se battent pour l'empire familial.",img:'https://image.tmdb.org/t/p/w342/fHIKl7plnFLdFCKzPMkFRBJ18Bu.jpg'},{type:'tv',title:'Game of Thrones',tmdbId:1399,year:2011,seasons:8,eps:73,score:9.2,vf:true,genres:['Fantastique','Drame','Action'],desc:"Plusieurs familles nobles se battent pour le Trône de Fer.",img:'https://image.tmdb.org/t/p/w342/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg'},{type:'tv',title:'House of the Dragon',tmdbId:94997,year:2022,seasons:2,eps:18,score:8.4,vf:true,genres:['Fantastique','Drame','Action'],desc:"La guerre civile Targaryen 200 ans avant Game of Thrones.",img:'https://image.tmdb.org/t/p/w342/z2yahl2uefxDCl0nogcRBstwruJ.jpg'},{type:'tv',title:'Stranger Things',tmdbId:66732,year:2016,seasons:4,eps:34,score:8.7,vf:true,genres:['Sci-Fi','Horreur','Drame'],desc:"Des enfants découvrent des expériences gouvernementales secrètes et une dimension parallèle.",img:'https://image.tmdb.org/t/p/w342/49WJfeN0moxb9IPfGn8AIqMGskD.jpg'},{type:'tv',title:'Dark',tmdbId:70523,year:2017,seasons:3,eps:26,score:8.7,vf:true,genres:['Sci-Fi','Thriller','Mystère'],desc:"Des enfants disparaissent dans une ville allemande, dévoilant une conspiration temporelle.",img:'https://image.tmdb.org/t/p/w342/apbrbWs5eHAx6MZuA5pTepEgEbG.jpg'},{type:'tv',title:'Westworld',tmdbId:63247,year:2016,seasons:4,eps:36,score:8.6,vf:true,genres:['Sci-Fi','Thriller','Drame'],desc:"Dans un parc d'attractions futuriste peuplé d'androïdes.",img:'https://image.tmdb.org/t/p/w342/8MfgyFHf7XEboZkPL0RWe0MQIFL.jpg'},{type:'tv',title:'Black Mirror',tmdbId:42009,year:2011,seasons:6,eps:27,score:8.8,vf:true,genres:['Sci-Fi','Thriller','Drame'],desc:"Anthologie explorant les côtés sombres de notre société ultra-connectée.",img:'https://image.tmdb.org/t/p/w342/7PRddO7z7mcPi21nZTCMGShAyy1.jpg'},{type:'tv',title:'Severance',tmdbId:200770,year:2022,seasons:2,eps:18,score:8.7,vf:true,genres:['Sci-Fi','Thriller','Mystère'],desc:"Des employés font une chirurgie qui sépare leurs souvenirs pro et perso.",img:'https://image.tmdb.org/t/p/w342/QkwEFOoNsMaHl8VoFTfFpBISu4.jpg'},{type:'tv',title:'The Boys',tmdbId:76479,year:2019,seasons:4,eps:32,score:8.7,vf:true,genres:['Action','Superhéros','Comédie'],desc:"Un groupe de vigilants affronte des superhéros corrompus.",img:'https://image.tmdb.org/t/p/w342/mY7SeH4HFFxW1hiI6cWuwCRKptN.jpg'},{type:'tv',title:'Invincible',tmdbId:95557,year:2021,seasons:3,eps:24,score:8.7,vf:true,genres:['Animation','Action','Superhéros'],desc:"Mark Grayson découvre la vérité sur son père, le superhéros le plus puissant du monde.",img:'https://image.tmdb.org/t/p/w342/yDWJYRAwMNKa767NIyqdXr6B34d.jpg'},{type:'tv',title:'The Mandalorian',tmdbId:82856,year:2019,seasons:3,eps:24,score:8.8,vf:true,genres:['Action','Sci-Fi','Aventure'],desc:"Un chasseur de primes doit protéger un enfant mystérieux dans la galaxie.",img:'https://image.tmdb.org/t/p/w342/eU1i6eHXlzMqZIOS1YiA9afEqus.jpg'},{type:'tv',title:'Wednesday',tmdbId:119051,year:2022,seasons:2,eps:16,score:8.1,vf:true,genres:['Mystère','Comédie','Fantastique'],desc:"Wednesday Addams intègre l'Académie Nevermore et tente d'élucider des meurtres.",img:'https://image.tmdb.org/t/p/w342/jeGtBPHCpAFLGAglBAxNDfunLYa.jpg'},{type:'tv',title:'Squid Game',tmdbId:93405,year:2021,seasons:2,eps:16,score:8.0,vf:true,genres:['Thriller','Drame','Action'],desc:"Des personnes criblées de dettes participent à des jeux d'enfants mortels.",img:'https://image.tmdb.org/t/p/w342/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg'},{type:'tv',title:'La Casa de Papel',tmdbId:71446,year:2017,seasons:5,eps:41,score:8.2,vf:true,genres:['Thriller','Action','Crime'],desc:"Un génie du crime planifie le plus grand braquage de l'histoire.",img:'https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg'},{type:'tv',title:'Euphoria',tmdbId:85552,year:2019,seasons:2,eps:16,score:8.4,vf:true,genres:['Drame','Romance'],desc:"Des lycéens naviguent entre amour, traumatismes, identité et addictions.",img:'https://image.tmdb.org/t/p/w342/3Q0hd3heuWwDWpwcDkhQOA6TYWI.jpg'},{type:'tv',title:'The Last of Us',tmdbId:100088,year:2023,seasons:2,eps:17,score:8.8,vf:true,genres:['Action','Horreur','Drame'],desc:"Joel escorte Ellie à travers une Amérique dévastée par une infection fongique.",img:'https://image.tmdb.org/t/p/w342/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg'},{type:'tv',title:'Chernobyl',tmdbId:87108,year:2019,seasons:1,eps:5,score:9.4,vf:true,genres:['Historique','Drame','Thriller'],desc:"La catastrophe nucléaire de Tchernobyl en 1986 et comment l'Union soviétique l'a gérée.",img:'https://image.tmdb.org/t/p/w342/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg'},{type:'tv',title:'Band of Brothers',tmdbId:4613,year:2001,seasons:1,eps:10,score:9.4,vf:true,genres:['Guerre','Historique','Drame'],desc:"La Easy Company du D-Day jusqu'à la victoire en Europe pendant la WW2.",img:'https://image.tmdb.org/t/p/w342/rk2y45GKaTjQIeGs18LZiLXpNWW.jpg'},{type:'tv',title:'Shogun',tmdbId:126308,year:2024,seasons:1,eps:10,score:8.9,vf:true,genres:['Historique','Drame','Action'],desc:"Un navigateur anglais au Japon féodal impliqué dans une guerre de pouvoir.",img:'https://image.tmdb.org/t/p/w342/7O4iVfOMQmdCSxhOg1WnzG1AgYT.jpg'},{type:'tv',title:'The Bear',tmdbId:136315,year:2022,seasons:3,eps:28,score:8.7,vf:true,genres:['Drame','Comédie'],desc:"Un chef étoilé revient à Chicago pour gérer le restaurant de son frère décédé.",img:'https://image.tmdb.org/t/p/w342/sHflnvIoAoHEUO3Jq6UmBF2mlhL.jpg'},{type:'tv',title:'Fallout',tmdbId:106379,year:2024,seasons:1,eps:8,score:8.5,vf:true,genres:['Sci-Fi','Action','Post-Apo'],desc:"Une femme sort d'un abri anti-nucléaire 200 ans après la Grande Guerre.",img:'https://image.tmdb.org/t/p/w342/XJnTm3Cgo3IThiKBJYk7JNPHRq.jpg'},{type:'tv',title:'Arcane',tmdbId:94954,year:2021,seasons:2,eps:18,score:9.0,vf:true,genres:['Animation','Action','Fantastique'],desc:"L'histoire d'origine de Jinx et Vi dans la ville de Piltover.",img:'https://image.tmdb.org/t/p/w342/xQ6GijOFnxTyUzqiwGpVxgfcgqI.jpg'},{type:'tv',title:'Rick and Morty',tmdbId:60625,year:2013,seasons:7,eps:71,score:9.2,vf:true,genres:['Animation','Comédie','Sci-Fi'],desc:"Un génie scientifique alcoolique et son petit-fils vivent des aventures intergalactiques.",img:'https://image.tmdb.org/t/p/w342/gdIrmf2DdY5mgN6ycVP0XlzKzbE.jpg'},{type:'tv',title:'Friends',tmdbId:1668,year:1994,seasons:10,eps:236,score:8.9,vf:true,genres:['Comédie','Romance'],desc:"Les aventures de six amis à New York.",img:'https://image.tmdb.org/t/p/w342/f496cm9enuEsZkSPzCwnTESEK5s.jpg'},{type:'tv',title:'Avatar: The Last Airbender',tmdbId:246,year:2005,seasons:3,eps:61,score:9.2,vf:true,genres:['Animation','Aventure','Fantastique'],desc:"Aang doit maîtriser les quatre éléments pour sauver le monde.",img:'https://image.tmdb.org/t/p/w342/cHBGDMudPfJeRStkVdSVHNFjEAo.jpg'},{type:'tv',title:'Cobra Kai',tmdbId:77169,year:2018,seasons:6,eps:60,score:8.5,vf:true,genres:['Action','Drame','Comédie'],desc:"La suite de Karate Kid : Johnny Lawrence rouvre le dojo Cobra Kai.",img:'https://image.tmdb.org/t/p/w342/6POBOtQbDMaB4b8HLiCauLTUjSp.jpg'},{type:'tv',title:'Reacher',tmdbId:108978,year:2022,seasons:3,eps:24,score:7.9,vf:true,genres:['Action','Crime','Thriller'],desc:"Jack Reacher, ex-policier militaire, se retrouve mêlé à des complots criminels.",img:'https://image.tmdb.org/t/p/w342/gsR5EJGJ5eByv7bPZNDJiEb4nfO.jpg'},{type:'tv',title:'Yellowstone',tmdbId:73586,year:2018,seasons:5,eps:57,score:8.7,vf:true,genres:['Drame','Western'],desc:"John Dutton défend son ranch familial contre promoteurs et politiciens.",img:'https://image.tmdb.org/t/p/w342/1gDqmV2vOHzwWUfYYAlmakMXWTI.jpg'},{type:'tv',title:'The Walking Dead',tmdbId:1402,year:2010,seasons:11,eps:177,score:8.2,vf:true,genres:['Horreur','Drame','Action'],desc:"Rick Grimes se réveille dans un monde ravagé par les zombies.",img:'https://image.tmdb.org/t/p/w342/xf9wuDcqlUPWABZNeDKPbZUjWx0.jpg'},{type:'tv',title:'Ted Lasso',tmdbId:97546,year:2020,seasons:3,eps:34,score:8.8,vf:true,genres:['Comédie','Sport'],desc:"Un coach de football américain naïf et optimiste entraîne un club de foot anglais.",img:'https://image.tmdb.org/t/p/w342/5fhZdwP1DVJ0FyVH6vrFdHwpXIn.jpg'},{type:'tv',title:'BoJack Horseman',tmdbId:61222,year:2014,seasons:6,eps:77,score:8.8,vf:true,genres:['Animation','Comédie','Drame'],desc:"Un acteur cheval dépressif tente de redonner un sens à sa vie à Hollywood.",img:'https://image.tmdb.org/t/p/w342/pB8BM7pdSp6B3s33UW9VDP31vKz.jpg'},{type:'tv',title:'The Pit',tmdbId:251512,year:2025,seasons:1,eps:13,score:8.5,vf:true,genres:['Drame','Medical'],desc:"Un médecin urgentiste traverse une nuit de 15 heures haletante aux urgences.",img:'https://image.tmdb.org/t/p/w342/mHQHAiAEkiGAlpmF4YEWH1h4ZSt.jpg'},{type:'tv',title:'The Gentlemen',tmdbId:228251,year:2024,seasons:1,eps:8,score:8.2,vf:true,genres:['Crime','Comédie','Action'],desc:"Un noble britannique hérite d'un domaine qui cache un empire de cannabis.",img:'https://image.tmdb.org/t/p/w342/5PUIzH8mhBMuQi5MrfVYJYA2MIS.jpg'},{type:'tv',title:'Baby Reindeer',tmdbId:228275,year:2024,seasons:1,eps:7,score:8.1,vf:true,genres:['Thriller','Drame','Crime'],desc:"Un comédien raté est harcelé par une femme rencontrée dans un pub.",img:'https://image.tmdb.org/t/p/w342/6JhLRV3RnWRKxNX8QEuE8OGcNjk.jpg'},{type:'tv',title:'The Penguin',tmdbId:194764,year:2024,seasons:1,eps:8,score:8.2,vf:true,genres:['Crime','Drame','Thriller'],desc:"Oz Cobb monte dans la hiérarchie criminelle de Gotham City.",img:'https://image.tmdb.org/t/p/w342/aE0NqWCKKB1U79UzNHNMkGU6YQFF.jpg'}];
+
+const FILMS=[{type:'movie',title:'Interstellar',tmdbId:157336,year:2014,score:8.6,vf:true,genres:['Sci-Fi','Aventure','Drame'],desc:"Des astronautes traversent un trou de ver pour trouver une nouvelle planète habitable.",img:'https://image.tmdb.org/t/p/w342/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'},{type:'movie',title:'Inception',tmdbId:27205,year:2010,score:8.8,vf:true,genres:['Sci-Fi','Action','Thriller'],desc:"Un voleur qui pénètre les rêves est chargé d'implanter une idée dans un esprit.",img:'https://image.tmdb.org/t/p/w342/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg'},{type:'movie',title:'The Dark Knight',tmdbId:155,year:2008,score:9.0,vf:true,genres:['Action','Superhéros','Thriller'],desc:"Batman affronte le Joker, un criminel qui veut plonger Gotham dans le chaos absolu.",img:'https://image.tmdb.org/t/p/w342/qJ2tW6WMUDux911r6m7haRef0WH.jpg'},{type:'movie',title:'Avengers: Endgame',tmdbId:299534,year:2019,score:8.4,vf:true,genres:['Action','Superhéros','Sci-Fi'],desc:"Les Avengers s'organisent pour un voyage dans le temps afin d'annuler Thanos.",img:'https://image.tmdb.org/t/p/w342/or06FN3Dka5tukK1e9sl16pB3iy.jpg'},{type:'movie',title:'Oppenheimer',tmdbId:872585,year:2023,score:8.9,vf:true,genres:['Drame','Histoire','Thriller'],desc:"L'histoire de J. Robert Oppenheimer et de la création de la bombe atomique.",img:'https://image.tmdb.org/t/p/w342/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'},{type:'movie',title:'Dune: Deuxième Partie',tmdbId:693134,year:2024,score:8.6,vf:true,genres:['Sci-Fi','Aventure','Drame'],desc:"Paul Atréides s'unit aux Fremen pour se venger des traîtres qui ont détruit sa famille.",img:'https://image.tmdb.org/t/p/w342/cdqLnri3NEGcmfnqwk2TSIYtddg.jpg'},{type:'movie',title:'Dune: Première Partie',tmdbId:438631,year:2021,score:7.9,vf:true,genres:['Sci-Fi','Aventure','Drame'],desc:"Paul Atréides voyage sur Arrakis, la planète désertique seule source de l'épice.",img:'https://image.tmdb.org/t/p/w342/d5NXSklXo0qyIYkgV94XAgMIckC.jpg'},{type:'movie',title:'John Wick',tmdbId:245891,year:2014,score:7.4,vf:true,genres:['Action','Thriller'],desc:"Un ancien tueur à gages sort de sa retraite pour se venger.",img:'https://image.tmdb.org/t/p/w342/fZPSd91yGE9fCcCe6OoQr6E3Bev.jpg'},{type:'movie',title:'John Wick 4',tmdbId:603692,year:2023,score:7.7,vf:true,genres:['Action','Thriller'],desc:"John Wick affronte la Table pour conquérir sa liberté.",img:'https://image.tmdb.org/t/p/w342/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg'},{type:'movie',title:'The Batman',tmdbId:414906,year:2022,score:7.8,vf:true,genres:['Action','Superhéros','Thriller'],desc:"Bruce Wayne dans ses premières années affronte The Riddler à Gotham.",img:'https://image.tmdb.org/t/p/w342/74xTEgt7R36Fpooo50r9T25onhq.jpg'},{type:'movie',title:'Top Gun: Maverick',tmdbId:361743,year:2022,score:8.2,vf:true,genres:['Action','Drame'],desc:"Maverick retourne à Top Gun pour entraîner une nouvelle génération de pilotes.",img:'https://image.tmdb.org/t/p/w342/62HCnUTziyWcpDaBO2i1DX17ljH.jpg'},{type:'movie',title:'Spider-Man: No Way Home',tmdbId:634649,year:2021,score:8.2,vf:true,genres:['Action','Superhéros','Sci-Fi'],desc:"Peter Parker déclenche un multivers de villains en appelant Doctor Strange.",img:'https://image.tmdb.org/t/p/w342/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg'},{type:'movie',title:'Parasite',tmdbId:496243,year:2019,score:8.5,vf:true,genres:['Thriller','Drame','Comédie'],desc:"Une famille pauvre coréenne s'infiltre dans la vie d'une famille riche.",img:'https://image.tmdb.org/t/p/w342/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg'},{type:'movie',title:'Joker',tmdbId:475557,year:2019,score:8.4,vf:true,genres:['Drame','Thriller','Crime'],desc:"Arthur Fleck, comédien raté et marginalisé, sombre dans la folie et devient le Joker.",img:'https://image.tmdb.org/t/p/w342/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg'},{type:'movie',title:'The Shawshank Redemption',tmdbId:278,year:1994,score:9.3,vf:true,genres:['Drame'],desc:"Un banquier condamné à tort noue une amitié profonde dans la prison de Shawshank.",img:'https://image.tmdb.org/t/p/w342/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg'},{type:'movie',title:'The Godfather',tmdbId:238,year:1972,score:9.2,vf:true,genres:['Crime','Drame'],desc:"Vito Corleone, parrain de la mafia, transmet son empire à son fils Michael.",img:'https://image.tmdb.org/t/p/w342/3bhkrj58Vtu7enYsLeMTONDqg3O.jpg'},{type:'movie',title:'Pulp Fiction',tmdbId:680,year:1994,score:8.9,vf:true,genres:['Crime','Thriller','Comédie'],desc:"Plusieurs histoires criminelles à Los Angeles se croisent dans un récit non linéaire.",img:'https://image.tmdb.org/t/p/w342/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg'},{type:'movie',title:'The Matrix',tmdbId:603,year:1999,score:8.7,vf:true,genres:['Sci-Fi','Action','Thriller'],desc:"Neo découvre que la réalité qu'il connaît n'est qu'une simulation.",img:'https://image.tmdb.org/t/p/w342/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg'},{type:'movie',title:'Fight Club',tmdbId:550,year:1999,score:8.8,vf:true,genres:['Thriller','Drame','Psychologique'],desc:"Un employé de bureau insomniaque fonde un club de combat clandestin avec Tyler Durden.",img:'https://image.tmdb.org/t/p/w342/pB8BM7pdSp6B3s33UW9VDP31vKz.jpg'},{type:'movie',title:'Forrest Gump',tmdbId:13,year:1994,score:8.8,vf:true,genres:['Drame','Romance','Comédie'],desc:"Un homme simple au grand cœur traverse les événements majeurs de l'histoire américaine.",img:'https://image.tmdb.org/t/p/w342/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg'},{type:'movie',title:'Deadpool & Wolverine',tmdbId:533535,year:2024,score:7.8,vf:true,genres:['Action','Superhéros','Comédie'],desc:"Deadpool est recruté par la TVA et s'associe malgré lui à Wolverine.",img:'https://image.tmdb.org/t/p/w342/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg'},{type:'movie',title:'Inside Out 2',tmdbId:1022789,year:2024,score:7.6,vf:true,genres:['Animation','Comédie','Drame'],desc:"Riley entre dans l'adolescence et de nouvelles émotions font irruption dans son cerveau.",img:'https://image.tmdb.org/t/p/w342/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg'},{type:'movie',title:'A Quiet Place',tmdbId:447332,year:2018,score:7.5,vf:true,genres:['Horreur','Sci-Fi','Thriller'],desc:"Une famille survit en silence dans un monde envahi par des créatures chassant au son.",img:'https://image.tmdb.org/t/p/w342/nAU74GmpUk7t5iklEp3bufnDKMN.jpg'},{type:'movie',title:'Get Out',tmdbId:419430,year:2017,score:7.7,vf:true,genres:['Horreur','Thriller','Mystère'],desc:"Un jeune homme visite la famille de sa petite amie et découvre un sinistre secret.",img:'https://image.tmdb.org/t/p/w342/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg'},{type:'movie',title:'Whiplash',tmdbId:244786,year:2014,score:8.5,vf:true,genres:['Drame','Musique'],desc:"Un jeune batteur de jazz est poussé à ses limites par un professeur tyrannique.",img:'https://image.tmdb.org/t/p/w342/7fn624j5lj3xTme2SgiLCeuedmO.jpg'},{type:'movie',title:'Mad Max: Fury Road',tmdbId:76341,year:2015,score:8.1,vf:true,genres:['Action','Sci-Fi','Post-Apo'],desc:"Max et Furiosa fuient Immortan Joe dans une poursuite apocalyptique dans le désert.",img:'https://image.tmdb.org/t/p/w342/kqjL17yufvn9OVLyXYpvtyrFfak.jpg'},{type:'movie',title:'Spider-Man: Into the Spider-Verse',tmdbId:324857,year:2018,score:8.4,vf:true,genres:['Animation','Action','Superhéros'],desc:"Miles Morales devient Spider-Man et rencontre des versions venant d'univers parallèles.",img:'https://image.tmdb.org/t/p/w342/iiZZdoQBEYBv6id8su7ImL0ek5d.jpg'},{type:'movie',title:'Spider-Man: Across the Spider-Verse',tmdbId:569094,year:2023,score:8.7,vf:true,genres:['Animation','Action','Superhéros'],desc:"Miles Morales voyage à travers le multivers et découvre un destin imposé.",img:'https://image.tmdb.org/t/p/w342/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg'},{type:'movie',title:'The Lord of the Rings: The Return of the King',tmdbId:122,year:2003,score:9.0,vf:true,genres:['Fantastique','Aventure'],desc:"La bataille finale pour la Terre du Milieu.",img:'https://image.tmdb.org/t/p/w342/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg'},{type:'movie',title:'Gladiator',tmdbId:98,year:2000,score:8.5,vf:true,genres:['Action','Historique','Drame'],desc:"Maximus, général romain trahi, devient gladiateur pour se venger de Commode.",img:'https://image.tmdb.org/t/p/w342/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg'},{type:'movie',title:'Goodfellas',tmdbId:769,year:1990,score:8.7,vf:true,genres:['Crime','Drame','Biographie'],desc:"Henry Hill retrace son ascension et sa chute dans la mafia de New York.",img:'https://image.tmdb.org/t/p/w342/aKuFiU82s5ISJpGZp7YkIr3kCUd.jpg'},{type:'movie',title:'Se7en',tmdbId:807,year:1995,score:8.6,vf:true,genres:['Thriller','Crime','Horreur'],desc:"Deux détectives traquent un serial killer utilisant les sept péchés capitaux.",img:'https://image.tmdb.org/t/p/w342/6yoghtyTpznpBik8EngEmJskVUO.jpg'},{type:'movie',title:'Léon: The Professional',tmdbId:101,year:1994,score:8.5,vf:true,genres:['Action','Drame','Thriller'],desc:"Léon, tueur à gages solitaire, prend sous son aile la petite Mathilda.",img:'https://image.tmdb.org/t/p/w342/yI6X2cCM5YPJtxMhUd3dPGqDAhw.jpg'},{type:'movie',title:'1917',tmdbId:530915,year:2019,score:8.2,vf:true,genres:['Action','Histoire','Drame'],desc:"Deux soldats traversent les lignes ennemies pour livrer un message vital.",img:'https://image.tmdb.org/t/p/w342/iZf0KyrE25z1sage4SYQLCjyJ1s.jpg'},{type:'movie',title:'The Wild Robot',tmdbId:1184918,year:2024,score:8.3,vf:true,genres:['Animation','Famille','Aventure'],desc:"Un robot échoué sur une île sauvage élève un bébé oie parmi les animaux.",img:'https://image.tmdb.org/t/p/w342/wTnV3PCVW5O92JMrFvvrRcV39RU.jpg'},{type:'movie',title:'Wicked',tmdbId:402431,year:2024,score:7.4,vf:true,genres:['Musical','Fantastique','Romance'],desc:"Elphaba et Glinda forgent une amitié inattendue avant de devenir ennemies légendaires.",img:'https://image.tmdb.org/t/p/w342/xDGbZ0JJ3mYaGKy4Nzd9Kph06Xb.jpg'},{type:'movie',title:'Conclave',tmdbId:974453,year:2024,score:7.5,vf:true,genres:['Thriller','Mystère','Drame'],desc:"Le cardinal Lawrence supervise le conclave le plus secret du monde pour élire un nouveau pape.",img:'https://image.tmdb.org/t/p/w342/m5ZAGBwPRwANjT0lRxk3MF16N9n.jpg'},{type:'movie',title:'Sinners',tmdbId:1197461,year:2025,score:7.8,vf:true,genres:['Horreur','Thriller','Historique'],desc:"Des jumeaux rentrent chez eux dans le Mississippi des années 30 et affrontent un mal ancien.",img:'https://image.tmdb.org/t/p/w342/nQbaGzEGrqEfyRBiAvQpSMWE9UE.jpg'},{type:'movie',title:'Poor Things',tmdbId:792307,year:2023,score:7.9,vf:true,genres:['Fantastique','Comédie','Drame'],desc:"Bella Baxter, femme ramenée à la vie, part découvrir le monde sans règles morales.",img:'https://image.tmdb.org/t/p/w342/kCGlIMHnOm8JPXNbfIxFpj3KZxo.jpg'},{type:'movie',title:'Coco',tmdbId:354912,year:2017,score:8.4,vf:true,genres:['Animation','Famille','Musique'],desc:"Miguel voyage accidentellement dans le pays des morts pour retrouver son ancêtre musicien.",img:'https://image.tmdb.org/t/p/w342/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg'},{type:'movie',title:'Soul',tmdbId:508442,year:2020,score:8.1,vf:true,genres:['Animation','Fantaisie','Comédie'],desc:"Un professeur de musique tente de rejoindre son corps après que son âme s'est égarée.",img:'https://image.tmdb.org/t/p/w342/hm58fzdSEoKB2GEMeq9DdCn0Obi.jpg'}];
+
+// ══ SERVEURS — MOVIX EN PREMIER ═══════════════════════════
+// !! MOVIX.BLOG est toujours en position 1 (index 0) !!
+const SERVERS_MOVIE=[
+  {id:'movix',     name:'Movix VF',  urlFn:id=>`https://movix.blog/embed/movie/${id}?lang=fr`},
+  {id:'videasy',   name:'Videasy',   urlFn:id=>`https://player.videasy.net/movie/${id}?lang=fr&color=e63946`},
+  {id:'vidlink',   name:'VidLink',   urlFn:id=>`https://vidlink.pro/movie/${id}?primaryLang=fr&color=e63946`},
+  {id:'frembed',   name:'Frembed',   urlFn:id=>`https://frembed.pro/api/film.php?id=${id}`},
+  {id:'vidsrcme',  name:'VidSrc.me', urlFn:id=>`https://vidsrc.me/embed/movie?tmdb=${id}&ds_langs=fr`},
+  {id:'vidsrc',    name:'VidSrc',    urlFn:id=>`https://vidsrc.xyz/embed/movie/${id}`},
+  {id:'embedsu',   name:'EmbedSU',   urlFn:id=>`https://embed.su/embed/movie/${id}`},
+  {id:'2embed',    name:'2Embed',    urlFn:id=>`https://www.2embed.cc/embed/${id}`},
+  {id:'autoembed', name:'AutoEmbed', urlFn:id=>`https://autoembed.co/movie/tmdb/${id}`},
+  {id:'moviesapi', name:'MoviesAPI', urlFn:id=>`https://moviesapi.club/movie/${id}`},
+  {id:'superemb',  name:'SuperEmb',  urlFn:id=>`https://multiembed.mov/?video_id=${id}&tmdb=1`},
+  {id:'vidsrccc',  name:'VidSrc.cc', urlFn:id=>`https://vidsrc.cc/v2/embed/movie/${id}`},
+  {id:'vidsrcto',  name:'VidSrc.to', urlFn:id=>`https://vidsrc.to/embed/movie/${id}`},
+];
+
+const SERVERS_TV=[
+  {id:'movix',     name:'Movix VF',  urlFn:(id,s,e)=>`https://movix.blog/embed/tv/${id}/${s}/${e}?lang=fr`},
+  {id:'videasy',   name:'Videasy',   urlFn:(id,s,e)=>`https://player.videasy.net/tv/${id}/${s}/${e}?lang=fr&color=e63946`},
+  {id:'vidlink',   name:'VidLink',   urlFn:(id,s,e)=>`https://vidlink.pro/tv/${id}/${s}/${e}?primaryLang=fr&color=e63946`},
+  {id:'frembed',   name:'Frembed',   urlFn:(id,s,e)=>`https://frembed.pro/api/serie.php?id=${id}&sa=${s}&epi=${e}`},
+  {id:'vidsrcme',  name:'VidSrc.me', urlFn:(id,s,e)=>`https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_langs=fr`},
+  {id:'vidsrc',    name:'VidSrc',    urlFn:(id,s,e)=>`https://vidsrc.xyz/embed/tv/${id}/${s}/${e}`},
+  {id:'embedsu',   name:'EmbedSU',   urlFn:(id,s,e)=>`https://embed.su/embed/tv/${id}/${s}/${e}`},
+  {id:'2embed',    name:'2Embed',    urlFn:(id,s,e)=>`https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`},
+  {id:'autoembed', name:'AutoEmbed', urlFn:(id,s,e)=>`https://autoembed.co/tv/tmdb/${id}-${s}-${e}`},
+  {id:'moviesapi', name:'MoviesAPI', urlFn:(id,s,e)=>`https://moviesapi.club/tv/${id}-${s}-${e}`},
+  {id:'superemb',  name:'SuperEmb',  urlFn:(id,s,e)=>`https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`},
+  {id:'vidsrccc',  name:'VidSrc.cc', urlFn:(id,s,e)=>`https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`},
+  {id:'vidsrcto',  name:'VidSrc.to', urlFn:(id,s,e)=>`https://vidsrc.to/embed/tv/${id}/${s}/${e}`},
+];
+
+// Alias VF (même ordre, Movix toujours premier)
+const SERVERS_MOVIE_VF = SERVERS_MOVIE;
+const SERVERS_TV_VF = SERVERS_TV;
+
+// ══ PROXY / ANIME-SAMA ════════════════════════════════════════
+const PROXIES=[u=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`,u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,u=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`];
+async function fetchProxy(url,timeout=5000){for(const p of PROXIES){try{const r=await Promise.race([fetch(p(url)),new Promise((_,rj)=>setTimeout(()=>rj('to'),timeout))]);if(r.ok){const t=await r.text();if(t&&t.length>10&&!t.includes('<!DOCTYPE')&&!t.trim().startsWith('<'))return t;}}catch{}}return null;}
+function parseEpisodesJs(text){if(!text)return[];const players=[];const re=/var\s+\w*eps\w*\s*=\s*\[([^\]]*)\]/gi;let m;while((m=re.exec(text))!==null){const urls=[...m[1].matchAll(/["']([^"']+)["']/g)].map(x=>x[1].trim()).filter(u=>u.startsWith('http'));if(urls.length)players.push(urls);}return players;}
+async function findAniSamaAuto(anime){const slug=anime.aniSlug;if(!slug)return null;const maxSeason=anime.aniSeasons||anime.seasons||1;const sources=[{name:'Anime-Sama',key:'anime-sama',base:'https://anime-sama.tv/catalogue'},{name:'Franime.fr',key:'franime',base:'https://franime.fr/catalogue'},{name:'Movix.blog',key:'movix',base:'https://movix.blog/catalogue'}];const langs=anime.vf?['vf','vostfr']:['vostfr'];for(const lang of langs){for(const src of sources){const grid=document.getElementById('epGrid');if(grid)grid.innerHTML=`<div class="ep-loading"><div class="ctrl-spinner" style="flex-shrink:0"></div>${src.name} · ${lang.toUpperCase()}…</div>`;const text=await fetchProxy(`${src.base}/${slug}/saison1/${lang}/episodes.js`);if(text){const players=parseEpisodesJs(text);if(players.length)return{players,lang,slug,season:1,maxSeason,source:src.key};}}}return null;}
+async function loadEpsFromSource(slug,season,lang,source){const bases={'anime-sama':'https://anime-sama.tv/catalogue','franime':'https://franime.fr/catalogue','movix':'https://movix.blog/catalogue'};const order=[source,...Object.keys(bases).filter(s=>s!==source)];for(const src of order){const text=await fetchProxy(`${bases[src]}/${slug}/saison${season}/${lang}/episodes.js`);if(text){const players=parseEpisodesJs(text);if(players.length){if(src!==source&&aniData)aniData.source=src;return players;}}}return null;}
+
+// ══ STATE ═══════════════════════════════════════════════════
+let curItem=null,curSeason=1,curEp=1,curSrvId=null,curSrvFn=null,aniData=null,isVF=false;
+let heroItems=[],heroIdx=0,heroTimer,curAniSrvIdx=0;
+let curServers=[];
+
+// ══ WATCH PAGE ══════════════════════════════════════════════
+function openWatchPage(item){
+  curItem=item;curSeason=1;curEp=1;curSrvId=null;curSrvFn=null;aniData=null;isVF=item.vf;
+  document.getElementById('watchTitleBar').textContent=item.title;
+  document.getElementById('phBg').src=item.img||'';
+  resetPlayer();
+  document.getElementById('slugWrap').style.display='none';
+  const score=item.score?item.score.toFixed(1):null;
+  document.getElementById('infoTitle').textContent=item.title;
+  document.getElementById('infoDesc').textContent=item.desc;
+  document.getElementById('infoChips').innerHTML=[score?`<span class="chip gold">★ ${score}</span>`:'',`<span class="chip">${item.year}</span>`,item.type==='anime'?'<span class="chip green">Anime</span>':item.type==='tv'?'<span class="chip blue">Série TV</span>':'<span class="chip red">Film</span>',item.vf?'<span class="chip purple">🇫🇷 VF disponible</span>':'',...(item.genres||[]).slice(0,3).map(g=>`<span class="chip">${g}</span>`)].filter(Boolean).join('');
+  document.getElementById('infoGrid').innerHTML=item.type!=='movie'?`<div><strong>Saisons</strong>${item.seasons||1}</div><div><strong>Épisodes</strong>${item.eps||'-'}</div><div><strong>Score</strong>${score?'★ '+score:'-'}</div><div><strong>Année</strong>${item.year}</div>`:`<div><strong>Année</strong>${item.year}</div><div><strong>Score</strong>${score?'★ '+score:'-'}</div><div><strong>Genres</strong>${(item.genres||[]).join(', ')}</div><div><strong>VF</strong>${item.vf?'✅ Oui':'❌ Non'}</div>`;
+  const isMovie=item.type==='movie';
+  document.getElementById('epSelect').style.display=(isMovie||item.type==='anime')?'none':'';
+  document.getElementById('lecteurSelect').style.display='none';
+  document.getElementById('lecteurSelect').innerHTML='';
+  document.getElementById('ctrlNav').style.display=isMovie?'none':'';
+  document.getElementById('ctrlSeasonTitle').style.display=(isMovie||item.type==='anime')?'none':'';
+  document.getElementById('ctrlLastSel').style.display=(isMovie||item.type==='anime')?'none':'';
+  if(!isMovie&&item.type!=='anime')updateEpSelect(item.eps||12);
+  // Initialise serveurs avec Movix en 1er
+  if(item.type!=='anime'){
+    buildSrvPanel(item);
+    // Le panneau reste masqué par défaut — Movix charge auto
+    document.getElementById('srvPanel').style.display='none';
+  } else {
+    document.getElementById('srvPanel').style.display='none';
+  }
+  // Sélectionne Movix automatiquement
+  const srvList=isMovie?SERVERS_MOVIE:SERVERS_TV;
+  curSrvId=srvList[0].id;
+  curSrvFn=srvList[0].urlFn;
+  const row=document.getElementById('ctrlLangRow'),btns=document.getElementById('ctrlLangBtns');
+  if(item.type==='anime'){
+    row.style.display='flex';
+    if(item.vf){btns.innerHTML=`<div class="lang-badge badge-vf on" id="badgeVF" onclick="pickLangAnime(this,'vf')"><img src="https://flagcdn.com/fr.svg" alt="FR"> VF</div><div class="lang-badge badge-vo" id="badgeVO" onclick="pickLangAnime(this,'vostfr')">🌐 VOSTFR</div>`;isVF=true;}
+    else{btns.innerHTML=`<div class="lang-badge badge-vo on">🌐 VOSTFR</div>`;isVF=false;}
+    document.getElementById('ctrlAniRow').style.display='flex';
+    document.getElementById('ctrlAniStatus').innerHTML='<span class="ctrl-status"><div class="ctrl-spinner"></div>Anime-Sama…</span>';
+    document.getElementById('ctrlAniBtns').innerHTML='';
+  } else {
+    row.style.display='flex';
+    isVF=item.vf;
+    if(item.vf){
+      btns.innerHTML=`<div class="lang-badge badge-vf on" id="badgeVF" onclick="pickLangMedia(this,'vf')"><img src="https://flagcdn.com/fr.svg" alt="FR"> VF</div><div class="lang-badge badge-vo" id="badgeVO" onclick="pickLangMedia(this,'vo')">🌐 VOSTFR</div>`;
+    } else {
+      btns.innerHTML=`<div class="lang-badge badge-vo on" id="badgeVO">🌐 VOSTFR</div>`;
+    }
+    document.getElementById('ctrlAniRow').style.display='none';
+  }
+  document.getElementById('watchPage').classList.add('open');
+  document.getElementById('watchPage').scrollTop=0;
+  document.body.style.overflow='hidden';
+  if(item.type==='anime'){
+    document.getElementById('epPanel').style.display='block';
+    document.getElementById('epGrid').innerHTML='<div class="ep-loading"><div class="ctrl-spinner" style="flex-shrink:0"></div>Recherche sur toutes les sources…</div>';
+    document.getElementById('seasonTabs').innerHTML='';
+    findAniSamaAuto(item).then(data=>{
+      aniData=data;
+      if(aniData){
+        isVF=(aniData.lang==='vf');
+        syncLangBadges();
+        updateAniCtrl(item,aniData);
+        buildEpsAnime(aniData.players);
+        buildSeasonsAnime(item,aniData);
+        toast('✅ '+(aniData.source||'movix'),item.title+' · '+aniData.lang.toUpperCase());
+      }else{
+        failAniCtrl();
+        buildSeasonsClassic(item);
+        document.getElementById('slugWrap').style.display='flex';
+        document.getElementById('slugInput').value=item.aniSlug||toSlug(item.title);
+        toast('⚠️ Sources indisponibles','Serveurs de secours actifs');
+      }
+    });
+  }else{
+    document.getElementById('epPanel').style.display=!isMovie?'block':'none';
+    if(!isMovie)buildSeasonsClassic(item);
+  }
+}
+
+// ══ PANNEAU LECTEURS (de secours) ════════════════════════
+function buildSrvPanel(item){
+  const isMovie=item.type==='movie';
+  curServers=isMovie?SERVERS_MOVIE:SERVERS_TV;
+  const row=document.getElementById('srvFlatRow');row.innerHTML='';
+  document.getElementById('srvPanelLabel').textContent=isMovie?'🎬 Lecteurs de secours':'📺 Lecteurs de secours';
+  const lsel=document.getElementById('lecteurSelect');lsel.innerHTML='';
+  curServers.forEach((srv,i)=>{
+    const o=document.createElement('option');o.value=String(i);o.textContent='LECTEUR '+(i+1)+' — '+srv.name;lsel.appendChild(o);
+    const btn=document.createElement('button');
+    btn.className='srv-btn'+(i===0?' on movix-first':'');
+    btn.dataset.idx=i;
+    btn.innerHTML=`<span class="srv-num">${i+1}</span>${srv.name}`;
+    btn.onclick=()=>selectSrv(i,btn);
+    row.appendChild(btn);
+  });
+  lsel.style.display='none'; // masqué par défaut
+}
+
+function buildSrvPanelWithLang(item){buildSrvPanel(item);}
+
+function onLecteurSelect(sel){
+  const idx=parseInt(sel.value);
+  if(curItem&&curItem.type==='anime'){
+    curAniSrvIdx=idx;
+    document.querySelectorAll('#ctrlAniBtns .cbtn:not(.vo-btn):not(.vf-btn):not(.ani-link-btn)').forEach((b,i)=>b.classList.toggle('on',i===idx));
+    if(isPlaying())startPlay();
+    toast('▶ '+sel.options[sel.selectedIndex].text,curItem.title);
+  } else {
+    const srv=curServers[idx];if(!srv)return;
+    curSrvId=srv.id;curSrvFn=srv.urlFn;
+    document.querySelectorAll('#srvFlatRow .srv-btn').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.idx)===idx));
+    startPlay();
+    toast('▶ '+srv.name,curItem.type==='movie'?'Film':'Série · S'+curSeason+' E'+curEp);
+  }
+}
+
+function selectSrv(idx,btn){
+  document.querySelectorAll('#srvFlatRow .srv-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  curSrvId=curServers[idx].id;curSrvFn=curServers[idx].urlFn;
+  startPlay();
+  toast('▶ '+curServers[idx].name,curItem.type==='movie'?'Film':'Série · S'+curSeason+' E'+curEp);
+}
+
+// Rotation : affiche le panneau et passe au suivant
+function rotateServer(){
+  const panel=document.getElementById('srvPanel');
+  if(panel.style.display==='none'){
+    // Première fois : afficher le panneau
+    panel.style.display='block';
+  }
+  const btns=Array.from(document.querySelectorAll('#srvFlatRow .srv-btn'));
+  if(!btns.length)return;
+  const cur=btns.findIndex(b=>b.classList.contains('on'));
+  const nextIdx=(cur+1)%btns.length;
+  selectSrv(parseInt(btns[nextIdx].dataset.idx),btns[nextIdx]);
+}
+
+function syncLangBadges(){document.querySelectorAll('#ctrlLangBtns .lang-badge').forEach(b=>{b.classList.toggle('on',(b.id==='badgeVF'&&isVF)||(b.id==='badgeVO'&&!isVF));});}
+
+function pickLangMedia(btn,lang){
+  document.querySelectorAll('#ctrlLangBtns .lang-badge').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  isVF=(lang==='vf');
+  buildSrvPanel(curItem);
+  // Resélectionne Movix (index 0) après changement de langue
+  curSrvId=curServers[0].id;curSrvFn=curServers[0].urlFn;
+  if(isPlaying())startPlay();
+  toast(isVF?'🇫🇷 VF sélectionné':'🌐 VOSTFR sélectionné',curItem.title);
+}
+
+// ══ NAVIGATION ══════════════════════════════════════════
+function closePage(){document.getElementById('watchPage').classList.remove('open');document.getElementById('playerFrame').src='';document.getElementById('playerFrame').style.display='none';document.getElementById('playerPh').style.display='flex';document.getElementById('playerLoading').style.display='none';document.body.style.overflow='';}
+function goHome(){closePage();document.getElementById('heroSection').style.display='';document.getElementById('mainNav').style.display='';}
+function openModal(item){openWatchPage(item);}function closeModal(){closePage();}
+
+// ══ CONTRÔLES ANIME ═════════════════════════════════════
+function getLecteurName(url){if(!url)return'Lecteur';const u=url.toLowerCase();if(u.includes('uqload'))return'Uqload';if(u.includes('lulustream'))return'LuluStream';if(u.includes('wish'))return'Wish Vidéo';if(u.includes('hidefile')||u.includes('hidevid')||u.includes('hidevi'))return'Hide Vidéo HD';if(u.includes('filemon'))return'FileMon';if(u.includes('voesx')||u.includes('voe.sx'))return'VoeSx';if(u.includes('vidmoly'))return'VidMoly';if(u.includes('netu')||u.includes('hqq'))return'Netu';if(u.includes('veed.io'))return'Veed';if(u.includes('vidguard')||u.includes('listeamed'))return'VidGuard';if(u.includes('vidply'))return'vidply';if(u.includes('coflix'))return'coflix.upn';if(u.includes('sibnet'))return'Sibnet';if(u.includes('sendvid'))return'Sendvid';if(u.includes('oneupload'))return'OneUpload';if(u.includes('vid'))return'Vid Vidéo';return'Lecteur';}
+function buildAniLecteurSelect(data){const lsel=document.getElementById('lecteurSelect');lsel.innerHTML='';(data.players||[]).slice(0,10).forEach((p,i)=>{const o=document.createElement('option');o.value=String(i);const name=getLecteurName(p[0]);o.textContent='LECTEUR '+(i+1)+' — '+(data.lang==='vf'?'🇫🇷 ':'')+name;lsel.appendChild(o);});lsel.style.display=data.players&&data.players.length>1?'':'none';}
+function updateAniCtrl(item,data){const langs=item.vf?['VOSTFR','VF']:['VOSTFR'];const src=data.source||'movix';const siteUrl=src==='franime'?`https://franime.fr/catalogue/${data.slug}`:src==='movix'?`https://movix.blog/catalogue/${data.slug}`:`https://anime-sama.tv/catalogue/${data.slug}`;const srcLabel=src==='franime'?'✅ Franime.fr':src==='movix'?'✅ Movix.blog':'✅ Anime-Sama';document.getElementById('ctrlAniStatus').innerHTML=`<span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:.6rem">${srcLabel}</span>`;document.getElementById('ctrlAniBtns').innerHTML=langs.map((l,i)=>`<button class="cbtn ${i===0?'vo-btn':'vf-btn'}${i===0?' on':''}" onclick="pickAniLang(this,'${l.toLowerCase()}')">${l}</button>`).join('')+`<span style="width:1px;height:24px;background:var(--br);margin:0 .4rem;align-self:center;display:inline-block"></span>`+(data.players||[]).slice(0,8).map((p,i)=>`<button class="cbtn${i===0?' on':''}" onclick="pickAniSrv(this,${i})">${getLecteurName(p[0])}</button>`).join('')+`<a href="${siteUrl}" target="_blank" class="cbtn ani-link-btn" style="margin-left:.5rem">🔗 ${src}</a>`;buildAniLecteurSelect(data);}
+function failAniCtrl(){document.getElementById('ctrlAniStatus').innerHTML='<span style="color:var(--ac);font-family:JetBrains Mono;font-size:.6rem">⚠️ Sources indispo — Movix actif</span>';document.getElementById('ctrlAniBtns').innerHTML='';}
+async function pickLangAnime(btn,lang){document.querySelectorAll('#ctrlLangBtns .lang-badge').forEach(b=>b.classList.remove('on'));btn.classList.add('on');isVF=(lang==='vf');if(aniData)await switchLangAnime(null,lang);}
+function pickAniLang(btn,lang){document.querySelectorAll('#ctrlAniBtns .cbtn.vo-btn,#ctrlAniBtns .cbtn.vf-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');switchLangAnime(null,lang);}
+function pickAniSrv(btn,i){document.querySelectorAll('#ctrlAniBtns .cbtn:not(.vo-btn):not(.vf-btn):not(.ani-link-btn)').forEach(b=>b.classList.remove('on'));btn.classList.add('on');curAniSrvIdx=i;const lsel=document.getElementById('lecteurSelect');if(lsel)lsel.value=String(i);if(isPlaying())startPlay();}
+
+// ══ PLAYER ══════════════════════════════════════════════
+function startPlay(){
+  document.getElementById('playerPh').style.display='none';
+  document.getElementById('playerLoading').style.display='flex';
+  document.getElementById('loadingMsg').textContent='Connexion Movix…';
+  const frame=document.getElementById('playerFrame');frame.style.display='none';frame.src='';
+  let url='';
+  if(curItem.type==='anime'){
+    if(aniData?.players?.[curAniSrvIdx]?.[curEp-1])url=aniData.players[curAniSrvIdx][curEp-1];
+    else{url=SERVERS_TV[0].urlFn(curItem.tmdbId,curSeason,curEp);}
+  } else if(curItem.type==='movie'){
+    url=curSrvFn?curSrvFn(curItem.tmdbId):SERVERS_MOVIE[0].urlFn(curItem.tmdbId);
+  } else {
+    url=curSrvFn?curSrvFn(curItem.tmdbId,curSeason,curEp):SERVERS_TV[0].urlFn(curItem.tmdbId,curSeason,curEp);
+  }
+  setTimeout(()=>{
+    document.getElementById('playerLoading').style.display='none';
+    frame.style.display='block';frame.src=url;
+    const ind=document.getElementById('langIndicator');
+    if(ind){ind.style.display='block';ind.textContent=(curSrvId||'Movix')+' · '+(curItem.type==='anime'?(isVF?'🇫🇷 VF':'🌐 VOSTFR'):'');}
+  },400);
+}
+function isPlaying(){return document.getElementById('playerFrame').style.display==='block';}
+function resetPlayer(){const f=document.getElementById('playerFrame');f.src='';f.style.display='none';document.getElementById('playerLoading').style.display='none';document.getElementById('playerPh').style.display='flex';const ind=document.getElementById('langIndicator');if(ind)ind.style.display='none';}
+
+// ══ ÉPISODES ════════════════════════════════════════════
+function onEpSelect(sel){const ep=parseInt(sel.value);curEp=ep;const label=sel.options[sel.selectedIndex]?.text||('ÉPISODE '+ep);const ls=document.getElementById('ctrlLastSel');if(ls)ls.innerHTML='DERNIÈRE SÉLECTION : <em>'+label+'</em>';document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',parseInt(b.textContent)===ep));startPlay();}
+function navEp(delta){const sel=document.getElementById('epSelect');let idx=sel.selectedIndex+delta;if(idx<0||idx>=sel.options.length){toast('⚠️ Navigation',idx<0?'Premier épisode':'Dernier épisode');return;}sel.selectedIndex=idx;onEpSelect(sel);}
+function navLastEp(){const sel=document.getElementById('epSelect');sel.selectedIndex=sel.options.length-1;onEpSelect(sel);}
+function updateSeasonTitle(s){document.getElementById('ctrlSeasonTitle').textContent='SAISON '+s;}
+function updateEpSelect(count){const sel=document.getElementById('epSelect');sel.innerHTML='';for(let i=1;i<=count;i++){const o=document.createElement('option');o.value=String(i);o.textContent='ÉPISODE '+i;sel.appendChild(o);}sel.value=String(curEp||1);}
+function buildEpsAnime(players){const count=players?.[0]?.length||26;const g=document.getElementById('epGrid');g.innerHTML='';for(let i=1;i<=count;i++){const b=document.createElement('button');b.className='ep'+(i===1?' on':'');b.textContent=i;b.onclick=()=>{curEp=i;document.querySelectorAll('.ep').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(isPlaying())startPlay();};g.appendChild(b);}curEp=1;}
+function buildEpsClassic(item,season){const total=item.eps||12,ps=Math.ceil(total/(item.seasons||1));const count=Math.max(1,Math.min(ps,total-(season-1)*ps));const g=document.getElementById('epGrid');g.innerHTML='';for(let i=1;i<=count;i++){const b=document.createElement('button');b.className='ep'+(i===1?' on':'');b.textContent=i;b.onclick=()=>{curEp=i;document.querySelectorAll('.ep').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('epSelect').value=String(i);if(isPlaying())startPlay();};g.appendChild(b);}updateEpSelect(count);curEp=1;document.getElementById('epSelect').value='1';}
+function buildSeasonsAnime(item,data){const n=data.maxSeason||item.seasons||1;document.getElementById('seasonTabs').innerHTML=Array.from({length:n},(_,i)=>i+1).map(s=>`<button class="stab${s===1?' on':''}" onclick="pickSeasonAnime(this,${s})">S${s}</button>`).join('');}
+function buildSeasonsClassic(item){const n=item.seasons||1;document.getElementById('seasonTabs').innerHTML=Array.from({length:n},(_,i)=>i+1).map(s=>`<button class="stab${s===1?' on':''}" onclick="pickSeasonClassic(this,${s})">S${s}</button>`).join('');updateSeasonTitle(1);if(item.type!=='movie')buildEpsClassic(item,1);}
+async function pickSeasonAnime(btn,s){curSeason=s;curEp=1;document.querySelectorAll('.stab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(!aniData){buildEpsClassic(curItem,s);if(isPlaying())startPlay();return;}document.getElementById('epGrid').innerHTML='<div class="ep-loading"><div class="ctrl-spinner" style="flex-shrink:0"></div>Chargement…</div>';const lang=aniData.lang||'vf';const players=await loadEpsFromSource(aniData.slug,s,lang,aniData.source||'movix');if(players){aniData.players=players;buildEpsAnime(players);if(isPlaying())startPlay();}else document.getElementById('epGrid').innerHTML='<div class="ep-loading" style="color:var(--ac)">Saison introuvable</div>';}
+function pickSeasonClassic(btn,s){curSeason=s;curEp=1;document.querySelectorAll('.stab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');updateSeasonTitle(s);buildEpsClassic(curItem,s);if(isPlaying())startPlay();}
+async function switchLangAnime(btn,lang){if(btn){document.querySelectorAll('#ctrlAniBtns .cbtn.vo-btn,#ctrlAniBtns .cbtn.vf-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}syncLangBadges();isVF=(lang==='vf');curEp=1;const grid=document.getElementById('epGrid');const sources=[{name:'Anime-Sama',key:'anime-sama',base:'https://anime-sama.tv/catalogue'},{name:'Franime.fr',key:'franime',base:'https://franime.fr/catalogue'},{name:'Movix.blog',key:'movix',base:'https://movix.blog/catalogue'}];for(const src of sources){grid.innerHTML=`<div class="ep-loading"><div class="ctrl-spinner" style="flex-shrink:0"></div>Essai ${src.name} · ${lang.toUpperCase()}…</div>`;const text=await fetchProxy(`${src.base}/${aniData.slug}/saison${curSeason}/${lang}/episodes.js`);if(text){const players=parseEpisodesJs(text);if(players.length){aniData.players=players;aniData.source=src.key;aniData.lang=lang;buildEpsAnime(players);buildAniLecteurSelect(aniData);if(isPlaying())startPlay();toast('✅ '+src.name+' · '+lang.toUpperCase(),aniData.slug);return;}}}grid.innerHTML=`<div class="ep-loading" style="color:var(--ac)">❌ ${lang.toUpperCase()} non disponible</div>`;}
+
+// ══ SLUG MANUEL ═════════════════════════════════════════
+function toSlug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+async function tryManualSlug(){const slug=document.getElementById('slugInput').value.trim();if(!slug)return;toast('🔍 Test…',slug);for(const src of['movix','anime-sama','franime']){for(const lang of['vf','vostfr']){const players=await loadEpsFromSource(slug,1,lang,src);if(players){aniData={players,lang,slug,season:1,maxSeason:curItem.aniSeasons||curItem.seasons||1,source:src};isVF=(lang==='vf');syncLangBadges();updateAniCtrl(curItem,aniData);buildEpsAnime(players);buildSeasonsAnime(curItem,aniData);document.getElementById('slugWrap').style.display='none';toast('✅ Trouvé sur '+src+'!',curItem.title+' · '+lang.toUpperCase());return;}}}toast('❌ Slug invalide','Introuvable sur toutes les sources');}
+
+// ══ CARDS ════════════════════════════════════════════════
+const GRADIENTS=['linear-gradient(135deg,#1a0a2e,#16213e)','linear-gradient(135deg,#0d1117,#1a2744)','linear-gradient(135deg,#1a0505,#2d0a0a)','linear-gradient(135deg,#051a0a,#0a2d14)','linear-gradient(135deg,#1a1205,#2d200a)','linear-gradient(135deg,#05101a,#0a1a2d)','linear-gradient(135deg,#1a0520,#2d0a40)','linear-gradient(135deg,#0a0a1a,#14142d)'];
+function mkCard(item,i){
+  const score=item.score?item.score.toFixed(1):null;
+  const isNew=item.year>=2023;
+  const grad=GRADIENTS[i%GRADIENTS.length];
+  const initials=item.title.slice(0,2).toUpperCase();
+  const d=document.createElement('div');d.className='card';d.onclick=()=>openWatchPage(item);
+  const wrap=document.createElement('div');wrap.className='card-img-wrap';wrap.style.setProperty('--grad',grad);
+  const inits=document.createElement('div');inits.className='card-initials';inits.textContent=initials;wrap.appendChild(inits);
+  if(item.img){const img=document.createElement('img');img.className='card-img';img.alt='';img.loading='lazy';img.src=item.img;img.onerror=()=>wrap.classList.add('img-failed');wrap.appendChild(img);}else wrap.classList.add('img-failed');
+  const overlay=document.createElement('div');overlay.className='card-overlay';
+  overlay.innerHTML='<div class="play-btn"><svg width="14" height="14" fill="white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><div class="card-name">'+item.title+'</div><div class="card-info">'+item.year+(score?' · ★ '+score:'')+(item.eps?' · '+item.eps+(item.type==='movie'?' min':' ép.'):'')+'</div>';
+  d.appendChild(wrap);d.appendChild(overlay);
+  if(score){const sc=document.createElement('div');sc.className='card-score';sc.textContent='★ '+score;d.appendChild(sc);}
+  const badges=document.createElement('div');badges.className='card-badges';
+  if(isNew){const nb=document.createElement('div');nb.className='cbadge badge-new';nb.textContent='Nouveau';badges.appendChild(nb);}
+  const lb=document.createElement('div');lb.className='cbadge '+(item.vf?'badge-vf':'badge-vostfr');lb.textContent=item.vf?'VF':'VOSTFR';badges.appendChild(lb);
+  d.appendChild(badges);return d;
+}
+function renderGrid(id,items){const g=document.getElementById(id);g.innerHTML='';if(!items.length){g.innerHTML='<div class="no-results">Aucun résultat.</div>';return;}items.forEach((item,i)=>g.appendChild(mkCard(item,i)));}
+
+// ══ FILTRES ══════════════════════════════════════════════
+function filterAnime(btn,genre){document.querySelectorAll('#anime-filters .fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderGrid('animeGrid',genre==='all'?ANIME:genre==='vf'?ANIME.filter(a=>a.vf):ANIME.filter(a=>(a.genres||[]).includes(genre)));}
+function filterSeries(btn,genre){document.querySelectorAll('#series-filters .fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderGrid('seriesGrid',genre==='all'?SERIES:genre==='vf'?SERIES.filter(s=>s.vf):SERIES.filter(s=>(s.genres||[]).includes(genre)));}
+function filterFilms(btn,genre){document.querySelectorAll('#films-filters .fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderGrid('filmsGrid',genre==='all'?FILMS:genre==='vf'?FILMS.filter(f=>f.vf):FILMS.filter(f=>(f.genres||[]).includes(genre)));}
+
+// ══ HERO ════════════════════════════════════════════════
+function buildHero(items){heroItems=items.slice(0,10);renderHero(0);const dots=document.getElementById('heroDots');dots.innerHTML='';heroItems.forEach((_,i)=>{const d=document.createElement('div');d.className='hdot'+(i===0?' on':'');d.onclick=()=>{clearInterval(heroTimer);renderHero(i);startAutoHero();};dots.appendChild(d);});startAutoHero();}
+function startAutoHero(){heroTimer=setInterval(()=>{heroIdx=(heroIdx+1)%heroItems.length;renderHero(heroIdx);},7000);}
+function renderHero(i){heroIdx=i;const it=heroItems[i];const img=document.getElementById('heroImg');img.classList.remove('vis');img.src=it.img||'';img.onload=()=>img.classList.add('vis');img.onerror=()=>img.classList.remove('vis');document.getElementById('heroTitle').textContent=it.title;document.getElementById('heroDesc').textContent=it.desc;document.getElementById('heroBadge').textContent=it.type==='anime'?'🎌 Anime · À la une':it.type==='tv'?'📺 Série · Tendance':'🎬 Film · À ne pas rater';document.getElementById('heroTags').innerHTML=[it.score?`<span class="hero-tag gold">★ ${it.score}</span>`:'',`<span class="hero-tag">${it.year}</span>`,it.vf?'<span class="hero-tag vf">🇫🇷 VF disponible</span>':'<span class="hero-tag">🌐 VOSTFR</span>',...(it.genres||[]).slice(0,3).map(g=>`<span class="hero-tag">${g}</span>`)].filter(Boolean).join('');document.querySelectorAll('.hdot').forEach((d,j)=>d.classList.toggle('on',j===i));}
+function heroPlay(){if(heroItems[heroIdx]){openWatchPage(heroItems[heroIdx]);setTimeout(startPlay,400);}}
+function heroInfo(){if(heroItems[heroIdx])openWatchPage(heroItems[heroIdx]);}
+
+// ══ RECHERCHE ════════════════════════════════════════════
+function doSearch(q){q=q.toLowerCase().trim();const activePage=document.querySelector('.tab.on')?.textContent?.trim().toLowerCase()||'anime';const searchAll=arr=>q.length<2?arr:arr.filter(i=>i.title.toLowerCase().includes(q)||(i.genres||[]).some(g=>g.toLowerCase().includes(q))||(i.desc||'').toLowerCase().includes(q));if(activePage.includes('anime'))renderGrid('animeGrid',searchAll(ANIME));if(activePage.includes('séries')||activePage.includes('series'))renderGrid('seriesGrid',searchAll(SERIES));if(activePage.includes('films')||activePage.includes('film'))renderGrid('filmsGrid',searchAll(FILMS));if(activePage.includes('scan')||activePage.includes('webtoon'))renderScanGrid(q.length<2?SCANS:SCANS.filter(i=>i.title.toLowerCase().includes(q)||(i.genres||[]).some(g=>g.toLowerCase().includes(q))));if(activePage.includes('catalogue')){const all=getAllContent();const filtered=q.length<2?all:all.filter(i=>i.title.toLowerCase().includes(q)||(i.genres||[]).some(g=>g.toLowerCase().includes(q)));renderCatalogueGrid(filtered);}}
+
+// ══ NAVIGATION PAGES ═════════════════════════════════════
+function showPage(name,tab){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('page-'+name).classList.add('on');tab.classList.add('on');document.getElementById('searchInput').value='';}
+
+// ══ TOAST ════════════════════════════════════════════════
+function toast(t,x){document.getElementById('toastT').textContent=t;document.getElementById('toastX').textContent=x||'';const el=document.getElementById('toast');el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3500);}
+
+// ══ SCAN & WEBTOON ══════════════════════════════════════
+const SCANS=[{type:'manga',title:'One Piece',score:9.2,year:1997,genres:['Action','Aventure'],cat:'manga',vf:true,desc:'La saga pirate de Luffy à la conquête du One Piece.',img:'https://cdn.myanimelist.net/images/manga/3/55539l.jpg',url:'https://www.scan-manga.com/One-Piece.html'},{type:'manga',title:'Naruto',score:8.5,year:1999,genres:['Action','Aventure'],cat:'manga',vf:true,desc:'Le ninja qui veut devenir Hokage.',img:'https://cdn.myanimelist.net/images/manga/3/117681l.jpg',url:'https://www.scan-manga.com/Naruto.html'},{type:'manga',title:'Attack on Titan',score:9.1,year:2009,genres:['Action','Horreur'],cat:'manga',vf:true,desc:"L'humanité contre les Titans.",img:'https://cdn.myanimelist.net/images/manga/2/37846l.jpg',url:'https://www.scan-manga.com/L-attaque-des-titans.html'},{type:'manga',title:'Demon Slayer',score:8.5,year:2016,genres:['Action','Fantasy'],cat:'manga',vf:true,desc:'Tanjiro chasse les démons pour sauver sa sœur.',img:'https://cdn.myanimelist.net/images/manga/3/179023l.jpg',url:'https://www.scan-manga.com/Demon-Slayer-Kimetsu-no-Yaiba.html'},{type:'manga',title:'Jujutsu Kaisen',score:8.6,year:2018,genres:['Action','Surnaturel'],cat:'manga',vf:true,desc:'Sorciers et fléaux dans un Japon moderne.',img:'https://cdn.myanimelist.net/images/manga/3/210341l.jpg',url:'https://www.scan-manga.com/Jujutsu-Kaisen.html'},{type:'manga',title:'Chainsaw Man',score:8.8,year:2018,genres:['Action','Horreur'],cat:'manga',vf:true,desc:'Denji fusionne avec son démon-chiot Pochita.',img:'https://cdn.myanimelist.net/images/manga/3/216464l.jpg',url:'https://www.scan-manga.com/Chainsaw-Man.html'},{type:'manga',title:'Berserk',score:9.4,year:1989,genres:['Action','Fantasy'],cat:'manga',vf:true,desc:'Guts et son épée démesurée contre les démons.',img:'https://cdn.myanimelist.net/images/manga/1/157897l.jpg',url:'https://www.scan-manga.com/Berserk.html'},{type:'manga',title:'Vinland Saga',score:8.8,year:2005,genres:['Action','Historique'],cat:'manga',vf:true,desc:'Vikings, vengeance et rédemption.',img:'https://cdn.myanimelist.net/images/manga/2/188925l.jpg',url:'https://www.scan-manga.com/Vinland-Saga.html'},{type:'manga',title:'Blue Lock',score:8.5,year:2018,genres:['Sport','Action'],cat:'manga',vf:true,desc:'Le programme le plus radical pour créer le meilleur attaquant.',img:'https://cdn.myanimelist.net/images/manga/3/200365l.jpg',url:'https://www.scan-manga.com/Blue-Lock.html'},{type:'manga',title:'Spy × Family',score:8.4,year:2019,genres:['Comédie','Action'],cat:'manga',vf:true,desc:'Espion, tueuse et enfant télépathe forment une famille.',img:'https://cdn.myanimelist.net/images/manga/1/270449l.jpg',url:'https://www.scan-manga.com/Spy-x-Family.html'},{type:'manga',title:'Frieren',score:9.2,year:2020,genres:['Fantasy','Aventure'],cat:'manga',vf:true,desc:"L'elfe magicienne après la quête des héros.",img:'https://cdn.myanimelist.net/images/manga/5/232927l.jpg',url:'https://www.scan-manga.com/Frieren-au-dela-du-voyage.html'},{type:'manhwa',title:'Solo Leveling',score:8.7,year:2018,genres:['Action','Fantasy'],cat:'manhwa',vf:true,desc:'Le chasseur le plus faible monte en puissance.',img:'https://cdn.myanimelist.net/images/manga/3/222295l.jpg',url:'https://www.scan-vf.net/solo_leveling'},{type:'manhwa',title:'Tower of God',score:8.3,year:2010,genres:['Action','Fantasy'],cat:'manhwa',vf:false,desc:'Bam grimpe la tour pour retrouver Rachel.',img:'https://cdn.myanimelist.net/images/manga/3/150738l.jpg',url:'https://www.webtoons.com/en/fantasy/tower-of-god/list?title_no=95'},{type:'manhwa',title:'Eleceed',score:8.1,year:2019,genres:['Action','Comédie'],cat:'manhwa',vf:false,desc:'Un garçon aux pouvoirs électriques et un chat mystérieux.',img:'https://cdn.myanimelist.net/images/manga/1/236831l.jpg',url:'https://www.webtoons.com/en/action/eleceed/list?title_no=1571'},{type:'webtoon',title:'Lore Olympus',score:8.6,year:2018,genres:['Romance','Fantasy'],cat:'webtoon',vf:false,desc:'Hadès et Perséphone dans un Olympe moderne.',img:'https://cdn.myanimelist.net/images/manga/2/193266l.jpg',url:'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320'},{type:'webtoon',title:'Unordinary',score:7.9,year:2016,genres:['Action','Sci-Fi'],cat:'webtoon',vf:false,desc:'Dans un monde de super-pouvoirs, un lycéen cache son vrai potentiel.',img:'https://cdn.myanimelist.net/images/manga/1/200891l.jpg',url:'https://www.webtoons.com/en/super-hero/unordinary/list?title_no=679'},{type:'manhwa',title:'The God of High School',score:7.8,year:2011,genres:['Action','Martial Arts'],cat:'manhwa',vf:false,desc:'Un tournoi de combat où les dieux sont impliqués.',img:'https://cdn.myanimelist.net/images/manga/2/157804l.jpg',url:'https://www.webtoons.com/en/action/the-god-of-high-school/list?title_no=66'},{type:'manga',title:'Oshi no Ko',score:8.9,year:2020,genres:['Drame','Mystère'],cat:'manga',vf:true,desc:'Réincarnation dans le monde du show-business japonais.',img:'https://cdn.myanimelist.net/images/manga/3/259397l.jpg',url:'https://www.scan-manga.com/Oshi-no-Ko.html'},{type:'manga',title:'Dandadan',score:8.7,year:2021,genres:['Action','Comédie'],cat:'manga',vf:true,desc:'Aliens, fantômes et un lycéen transformé.',img:'https://cdn.myanimelist.net/images/manga/1/277813l.jpg',url:'https://www.scan-manga.com/Dandadan.html'},{type:'manga',title:'Kaiju No. 8',score:8.2,year:2020,genres:['Action','Sci-Fi'],cat:'manga',vf:true,desc:'Kafka se transforme en kaiju et infiltre les forces de défense.',img:'https://cdn.myanimelist.net/images/manga/3/216471l.jpg',url:'https://www.scan-manga.com/Kaiju-N-8.html'}];
+
+function mkScanCard(item,i){const grad=GRADIENTS[i%GRADIENTS.length];const initials=item.title.slice(0,2).toUpperCase();const d=document.createElement('div');d.className='card';d.onclick=()=>window.open(item.url,'_blank');const wrap=document.createElement('div');wrap.className='card-img-wrap';wrap.style.setProperty('--grad',grad);const inits=document.createElement('div');inits.className='card-initials';inits.textContent=initials;wrap.appendChild(inits);if(item.img){const img=document.createElement('img');img.className='card-img';img.alt='';img.loading='lazy';img.src=item.img;img.onerror=()=>wrap.classList.add('img-failed');wrap.appendChild(img);}else wrap.classList.add('img-failed');const overlay=document.createElement('div');overlay.className='card-overlay';overlay.innerHTML='<div class="play-btn" style="background:linear-gradient(135deg,#4361ee,#7b2ff7)"><svg width="14" height="14" fill="white" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></div><div class="card-name">'+item.title+'</div><div class="card-info">'+(item.cat==='manga'?'Manga':item.cat==='manhwa'?'Manhwa':'Webtoon')+' · '+item.year+(item.score?' · ★ '+item.score.toFixed(1):'')+'</div>';d.appendChild(wrap);d.appendChild(overlay);if(item.score){const sc=document.createElement('div');sc.className='card-score';sc.textContent='★ '+item.score.toFixed(1);d.appendChild(sc);}const badges=document.createElement('div');badges.className='card-badges';const tb=document.createElement('div');tb.className='cbadge';tb.style.cssText='background:rgba(67,97,238,.2);border:1px solid rgba(67,97,238,.4);color:#738aff';tb.textContent=item.cat==='manga'?'📚 Manga':item.cat==='manhwa'?'🇰🇷 Manhwa':'📱 Webtoon';badges.appendChild(tb);if(item.vf){const vb=document.createElement('div');vb.className='cbadge badge-vf';vb.textContent='VF';badges.appendChild(vb);}d.appendChild(badges);return d;}
+function renderScanGrid(items){const g=document.getElementById('scanGrid');g.innerHTML='';if(!items.length){g.innerHTML='<div class="no-results">Aucun résultat.</div>';return;}items.forEach((item,i)=>g.appendChild(mkScanCard(item,i)));document.getElementById('scan-count').textContent=items.length+' titres';}
+function filterScan(btn,f){document.querySelectorAll('#scan-filters .fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderScanGrid(f==='all'?SCANS:f==='manga'||f==='webtoon'||f==='manhwa'?SCANS.filter(s=>s.cat===f):SCANS.filter(s=>(s.genres||[]).includes(f)));}
+
+// ══ CATALOGUE GLOBAL ════════════════════════════════════
+let catalogueFilter='all',catalogueSort='score';
+function getAllContent(){return[...ANIME,...SERIES,...FILMS];}
+function renderCatalogueGrid(items){const g=document.getElementById('catalogueGrid');g.innerHTML='';if(!items.length){g.innerHTML='<div class="no-results">Aucun résultat.</div>';return;}items.forEach((item,i)=>g.appendChild(mkCard(item,i)));document.getElementById('catalogue-count').textContent=items.length+' titres';}
+function applyCatalogueFilters(){let items=getAllContent();if(catalogueFilter==='anime')items=items.filter(i=>i.type==='anime');else if(catalogueFilter==='tv')items=items.filter(i=>i.type==='tv');else if(catalogueFilter==='movie')items=items.filter(i=>i.type==='movie');else if(catalogueFilter==='vf')items=items.filter(i=>i.vf);else if(catalogueFilter!=='all')items=items.filter(i=>(i.genres||[]).includes(catalogueFilter));if(catalogueSort==='score')items.sort((a,b)=>(b.score||0)-(a.score||0));else if(catalogueSort==='year')items.sort((a,b)=>b.year-a.year);else if(catalogueSort==='alpha')items.sort((a,b)=>a.title.localeCompare(b.title));renderCatalogueGrid(items);}
+function filterCatalogue(btn,f){document.querySelectorAll('#catalogue-filters .fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');catalogueFilter=f;applyCatalogueFilters();}
+function sortCatalogue(btn,s){document.querySelectorAll('#page-catalogue [id^=sort-]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');catalogueSort=s;applyCatalogueFilters();}
+
+// ══ INIT ═════════════════════════════════════════════════
+function init(){
+  const dedup=arr=>{const seen=new Set();return arr.filter(i=>{if(seen.has(i.title))return false;seen.add(i.title);return true;});};
+  const cleanAnime=dedup(ANIME),cleanSeries=dedup(SERIES),cleanFilms=dedup(FILMS);
+  renderGrid('animeGrid',cleanAnime);renderGrid('seriesGrid',cleanSeries);renderGrid('filmsGrid',cleanFilms);
+  document.getElementById('anime-count').textContent=cleanAnime.length+' titres';
+  document.getElementById('series-count').textContent=cleanSeries.length+' titres';
+  document.getElementById('films-count').textContent=cleanFilms.length+' titres';
+  renderScanGrid(SCANS);
+  applyCatalogueFilters();
+  buildHero([...cleanAnime.slice(0,5),...cleanSeries.slice(0,3),...cleanFilms.slice(0,4)]);
+}
+init();
+</script>
+</body>
+</html>
